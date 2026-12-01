@@ -32,8 +32,8 @@ if body=$(curl -fsS -m 5 "http://127.0.0.1:$port/health"); then
   ok "app /health"
   printf '%s' "$body" | python3 -c 'import sys,json
 d=json.load(sys.stdin)
-for k,v in d.items():
-    if isinstance(v,dict) and "ok" in v: print("        %-10s %s" % (k, "ok" if v["ok"] else v.get("detail") or v.get("mode") or "not configured"))' 2>/dev/null
+for k,v in (d.get("checks") or {}).items():
+    print("        %-10s %s" % (k, "ok" if v.get("ok") else (v.get("mode") or v.get("detail") or "not configured")))' 2>/dev/null
 else bad "app not answering on 127.0.0.1:$port"; fi
 
 echo "--- secrets dir ---"
