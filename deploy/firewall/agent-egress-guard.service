@@ -1,0 +1,14 @@
+[Unit]
+Description=agent egress guard — the agent uid cannot reach loopback and private networks
+After=network-pre.target
+Before=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/agent-egress-guard.nft
+ExecReload=/usr/sbin/nft -f /etc/nftables.d/agent-egress-guard.nft
+ExecStop=/usr/sbin/nft delete table inet agent_guard
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,42 @@
+#!/usr/sbin/nft -f
+# Egress guard for an agent that runs in the host network namespace.
+#
+# Why: an agent process on the host sees everything that listens on 127.0.0.1 and on
+# Docker bridges — browser IDEs, the Docker socket proxy, log viewers, databases,
+# cloud metadata. Application-level checks can be bypassed (DNS rebinding, redirects);
+# the kernel cannot. This table applies ONLY to sockets owned by AGENT_UID: it may
+# use DNS, LiteLLM and its own panel; every other local/private address gets a TCP
+# reset (no hanging timeouts) and a rate-limited kernel log line. Internet egress is
+# unchanged — combine with a proxy if you need to restrict it too.
+#
+# Edit AGENT_UID and the allowed ports, then install deploy/firewall/agent-egress-guard.service.
+# Make sure no other process on the host runs under AGENT_UID.
+
+define AGENT_UID = 1000
+define ALLOWED_LOCAL_TCP = { 4000 }      # LiteLLM; add the agent's own panel port if any
+
+table inet agent_guard
+delete table inet agent_guard
+
+table inet agent_guard {
+	chain output {
+		type filter hook output priority filter; policy accept;
+		meta skuid $AGENT_UID jump agent
+	}
+
+	chain agent {
+		ct state established,related accept
+
+		ip daddr { 127.0.0.53, 127.0.0.54 } meta l4proto { tcp, udp } th dport 53 accept   # systemd-resolved
+		ip daddr 127.0.0.1 tcp dport $ALLOWED_LOCAL_TCP accept
+
+		ip daddr { 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10 } \
+			limit rate 10/minute log prefix "agent-guard: " level warn
+		ip daddr { 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10 } \
+			counter meta l4proto tcp reject with tcp reset
+		ip daddr { 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10 } \
+			counter reject
+		ip6 daddr { ::1, fc00::/7, fe80::/10 } counter meta l4proto tcp reject with tcp reset
+		ip6 daddr { ::1, fc00::/7, fe80::/10 } counter reject
+	}
+}

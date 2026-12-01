@@ -1,0 +1,2726 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Squad</title>
+<link rel="stylesheet" href="fonts.css">
+<meta name="office-build" content="d88cd8">
+<link rel="stylesheet" href="office.css?v=d88cd8">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+<meta name="theme-color" content="#0F0C17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="app.css?v=38eea7">
+</head>
+<body>
+<div id="app">
+  <aside class="rail">
+    <button type="button" class="brand" id="brandHome" title="На главный экран">
+      <span class="brand-mark" id="brandMark"></span>
+      <span>
+        <span class="brand-name">Max Squad</span>
+        <span class="brand-sub">Оркестратор</span>
+      </span>
+    </button>
+    <div class="mode-switch" id="modeSwitch" role="group" aria-label="Режим приложения">
+      <button type="button" class="ms-btn" data-appmode="work" aria-pressed="true">Рабочий</button>
+      <button type="button" class="ms-btn" data-appmode="game" aria-pressed="false">Игровой</button>
+    </div>
+    <button class="new-chat-top" id="newChatTop">
+      <span class="nc-plus">+</span> Новый чат
+    </button>
+    <nav class="nav" id="nav" aria-label="Разделы"></nav>
+    <div class="rail-sep"></div>
+    <div class="rail-head">
+      <span id="railHeadTitle">Недавние чаты</span>
+      <button class="icon-btn" id="newChat" title="Новый чат" aria-label="Новый чат"></button>
+    </div>
+    <div class="chatlist scroll" id="chatList"></div>
+    <div class="rail-foot">
+      <span class="build-tag" id="buildTag">сборка …</span>
+    </div>
+  </aside>
+  <div class="scrim" id="railScrim" aria-hidden="true"></div>
+  <main class="main">
+    <header class="topbar">
+      <button class="burger" id="burger" aria-label="Разделы и чаты" aria-expanded="false"></button>
+      <div class="crumbs" id="crumbs"></div>
+      <!-- На узком экране (≤700px) у кнопок шапки только иконки: подпись — aria-label,
+           title и долгое нажатие (data-tip). Решение владельца 23.11.2026. -->
+      <div class="mode-switch mode-top" role="group" aria-label="Режим приложения">
+        <button type="button" class="ms-btn" data-appmode="work" aria-pressed="true" aria-label="Рабочий режим" title="Рабочий режим" data-tip="Рабочий режим"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z"/></svg><span class="tb-l">Рабочий</span></button>
+        <button type="button" class="ms-btn" data-appmode="game" aria-pressed="false" aria-label="Игровой режим" title="Игровой режим" data-tip="Игровой режим"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 6h9A4.5 4.5 0 0 1 21 10.5v4a3.5 3.5 0 0 1-6.3 2.1L13.5 15h-3l-1.2 1.6A3.5 3.5 0 0 1 3 14.5v-4A4.5 4.5 0 0 1 7.5 6ZM7 10.5h4M9 8.5v4M15.5 10h.01M17.5 12h.01"/></svg><span class="tb-l">Игровой</span></button>
+      </div>
+      <div class="topbar-right" id="topRight"></div>
+    </header>
+    <div class="ostage" id="office"></div>
+    <button type="button" class="oscrim" id="oscrim" aria-label="Закрыть панель и вернуться к сцене"></button>
+    <button type="button" class="opanel-close" id="opanelClose" aria-label="Закрыть панель">×</button>
+    <div class="view" id="view"></div>
+  </main>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script src="/api/config.js"></script>
+<script>
+"use strict";
+/* ============================================================
+   СТАРТОВЫЕ ДАННЫЕ
+   Здесь только пустые места и неизменная карточка Арчи. Живые данные кладёт
+   live.js (бэкенд — /api/*): проекты, ветки, очередь утверждений, виджеты,
+   задачи календаря. Остатки прототипа, которых уже ничто не читало (карта
+   целей, файлы, «сегодняшняя» дата), убраны 23.11.2026 (аудит UI №7).
+   ============================================================ */
+/* Время, которое ставят прототипные sendMessage и openEntityChat ниже. Живой слой
+   заменяет sendMessage своим, а клики по агенту и проекту перехватывает в фазе
+   погружения, так что openEntityChat при загруженном live.js уже не вызывается
+   (клик по столу в игровом режиме отвязан от него 23.11.2026, аудит №3-доп). */
+const NOW = { time: '09:12' };
+
+const DATA = {
+  /* собеседников live.js кладёт в SPEAK и AGENTS из /api/agents; здесь пусто */
+  agents: [],
+
+  /* проекты из канона — подставляет live.js */
+  projects: [],
+
+  /* Арчи — оркестратор. В сетке «Мои агенты» его нет: он не агент, а центр звезды. */
+  archi: { id:'orchestrator', name:'Оркестратор', initials:'ОР', role:'Арчи · Claude Code на сервере', tone:'gold' },
+
+  /* ветки чата — подставляет live.js */
+  chats: [],
+
+  /* виджеты аналитики: стартовое значение S.metrics, живые кладёт live.js */
+  metrics: [],
+
+  /* очередь утверждений: стартовое значение S.approvals, живую кладёт live.js из API */
+  approvals: [],
+
+  /* задачи видимых дней календаря — live.js кладёт сюда зеркало; карта целей
+     находит задачи узла по полю node (eventsForNode) */
+  events: []
+};
+
+/* ============================================================
+   ИКОНКИ — рисуем сами, ни одного внешнего файла.
+   Линейные, 24×24, толщина 1.7 (в сайдбаре 1.8).
+   ============================================================ */
+const ICON = {
+  chat:'M6 4.5h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-7.2l-3.3 3.3V16.5H6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Z',
+  folder:'M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2a2 2 0 0 1 1.6.8l1 1.2h7.2A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z',
+  library:'M3.5 8h17M5 8v10.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V8M3.5 8l1.4-3.1a1.5 1.5 0 0 1 1.4-.9h11.4a1.5 1.5 0 0 1 1.4.9L20.5 8M10 12h4',
+  agents:'M15.5 19.5V18a3.5 3.5 0 0 0-3.5-3.5H7A3.5 3.5 0 0 0 3.5 18v1.5M9.5 11a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5M20.5 19.5V18a3.5 3.5 0 0 0-2.6-3.4M15 4.7a3.25 3.25 0 0 1 0 6.1',
+  analytics:'M3.5 20.5h17M6.5 17.5V11M11 17.5V6.5M15.5 17.5v-4M20 17.5V9',
+  approve:'M8.8 12.2l2.3 2.3 4.4-4.8M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Z',
+  calendar:'M4 9.5h16M8 3.5v3M16 3.5v3M4 7.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 13h2M14 13h2M8 16.5h2M14 16.5h2',
+  mindmap:'M7 11.1 14.2 7.8M7 12.9 14.2 16.2M7 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM21 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM21 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+  plus:'M12 5v14M5 12h14',
+  sliders:'M4 7.5h5M13 7.5h7M4 16.5h9M17 16.5h3M11 5v5M15 14v5',
+  clip:'M20 11.5 12.6 19a4.6 4.6 0 0 1-6.5-6.5l7.6-7.6a3 3 0 0 1 4.3 4.3l-7.6 7.6a1.5 1.5 0 0 1-2.1-2.1l7-7',
+  send:'M12 19.5v-15M6 10.5 12 4.5l6 6',
+  down:'m6.5 9.5 5.5 5.5 5.5-5.5',
+  right:'m9.5 5.5 6.5 6.5-6.5 6.5',
+  back:'M19.5 12H5M11 5.5 4.5 12l6.5 6.5',
+  search:'M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14ZM20 20l-3.6-3.6',
+  doc:'M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8zM14 3.5V8h4.5M9 13h6M9 16.5h4',
+  image:'M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2zM9.2 11a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2M5 16.8l4-3.6 3.2 2.9 3-2.6 4.3 3.7',
+  video:'M4 8a2.5 2.5 0 0 1 2.5-2.5h6A2.5 2.5 0 0 1 15 8v8a2.5 2.5 0 0 1-2.5 2.5h-6A2.5 2.5 0 0 1 4 16zM15 10.6l4.2-2.7a.6.6 0 0 1 .9.5v7.2a.6.6 0 0 1-.9.5L15 13.4z',
+  audio:'M9 17.5V6.2l9.5-2v11.3M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM18.5 15.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z',
+  upload:'M12 16V4.5M8 8.2 12 4.5l4 3.7M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15',
+  check:'m5.5 12.5 4.5 4.5L18.5 7',
+  x:'M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5',
+  rotate:'M20 12a8 8 0 1 1-2.6-5.9M20.5 4v4.5H16',
+  clock:'M12 7.5V12l2.8 1.8M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Z',
+  link:'M10.2 13.8a3.6 3.6 0 0 0 5.1 0l2.6-2.6a3.6 3.6 0 0 0-5.1-5.1l-1 1M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-2.6 2.6a3.6 3.6 0 0 0 5.1 5.1l1-1',
+  eye:'M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12ZM14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
+  eyeOff:'M4 4 20 20M9.8 6.2A8.7 8.7 0 0 1 12 5.8c6 0 9.5 6.2 9.5 6.2a17.6 17.6 0 0 1-3.2 3.9M6.4 8.5A17.6 17.6 0 0 0 2.5 12S6 18.2 12 18.2c.9 0 1.8-.1 2.6-.4M10.2 10.3a2.5 2.5 0 0 0 3.5 3.5',
+  up:'m4.5 15 4.8-4.8 3.4 3.4 6.8-6.8M19.5 6.8H15M19.5 6.8v4.5',
+  downTrend:'m4.5 9 4.8 4.8 3.4-3.4 6.8 6.8M19.5 17.2H15M19.5 17.2v-4.5',
+  spark:'m12 4.5 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5zM18.6 15.4l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z',
+  kanban:'M4.5 5.5h4v13h-4zM10 5.5h4v9h-4zM15.5 5.5h4v11h-4z',
+  feed:'M4.5 7h15M4.5 12h15M4.5 17h9',
+  grid:'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z',
+  star:'m12 4 2.4 5.1 5.6.8-4.1 3.9 1 5.6L12 16.8l-4.9 2.6 1-5.6L4 9.9l5.6-.8z',
+  bulb:'M9.5 18.5h5M10.2 21.5h3.6M12 3a6 6 0 0 1 3.6 10.8c-.5.4-.8 1-.8 1.6v.6H9.2v-.6c0-.6-.3-1.2-.8-1.6A6 6 0 0 1 12 3Z',
+  target:'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18ZM12 16.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9ZM12.9 12a.9.9 0 1 1-1.8 0 .9.9 0 0 1 1.8 0Z',
+  megaphone:'M4 10.5v3A1.5 1.5 0 0 0 5.5 15H8l6.5 4V5L8 9H5.5A1.5 1.5 0 0 0 4 10.5ZM18 8.6a5 5 0 0 1 0 6.8M8 15v4.5h3v-3',
+  chip:'M8 4.5h8A3.5 3.5 0 0 1 19.5 8v8a3.5 3.5 0 0 1-3.5 3.5H8A3.5 3.5 0 0 1 4.5 16V8A3.5 3.5 0 0 1 8 4.5ZM9.5 9.5h5v5h-5zM12 4.5V2.2M12 21.8v-2.3M4.5 12H2.2M21.8 12h-2.3',
+  globe:'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18ZM3.3 12h17.4M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18Z',
+  box:'M12 3.4 20 8v8l-8 4.6L4 16V8zM4 8l8 4.6M20 8l-8 4.6M12 12.6v8',
+  dots:'M6 12h.01M12 12h.01M18 12h.01',
+  brand:'m12 2.5 2.3 6.6 6.9.3-5.4 4.3 1.9 6.7L12 16.6l-5.7 3.8 1.9-6.7L2.8 9.4l6.9-.3z',
+  mail:'M3.5 7.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM4 8.2l8 5.3 8-5.3'
+};
+function ico(n, size, w){
+  return '<svg width="'+(size||18)+'" height="'+(size||18)+'" viewBox="0 0 24 24" fill="none" '+
+    'stroke="currentColor" stroke-width="'+(w||1.7)+'" stroke-linecap="round" stroke-linejoin="round" '+
+    'aria-hidden="true"><path d="'+(ICON[n]||'')+'"/></svg>';
+}
+
+/* ============================================================
+   Утилиты
+   ============================================================ */
+const $  = (s, r) => (r||document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r||document).querySelectorAll(s));
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function nfmt(v, dec){
+  const d = dec || 0;
+  const s = Math.abs(v).toFixed(d);
+  const parts = s.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' '); /* тонкий пробел */
+  return (v < 0 ? '−' : '') + parts.join(',');
+}
+function plural(n, one, few, many){
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b > 1 && b < 5) return few;
+  if (b === 1) return one;
+  return many;
+}
+function byId(arr, id){ for (let i=0;i<arr.length;i++) if (arr[i].id === id) return arr[i]; return null; }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+let GOALS = null;   /* карта целей из calendar/goals.yml, подставляет live.js */
+let AGENTS = [];    /* собеседники из /api/agents, подставляет live.js */
+
+const SPEAK = {}; /* кто говорит в чате: Оркестратор, агенты, владелец */
+DATA.agents.forEach(a => { SPEAK[a.id] = a; });
+SPEAK.archi = DATA.archi;
+const OWNER_NAME = (window.APP_CONFIG && window.APP_CONFIG.owner_name) || 'Владелец';
+SPEAK.me = { id:'me', name:OWNER_NAME,
+  initials: OWNER_NAME.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase(),
+  role:'Владелец', tone:'ink' };
+
+const PROJ = {}; DATA.projects.forEach(p => { PROJ[p.id] = p; });
+
+const CATS = [
+  { id:'doc', name:'Документы', ico:'doc',   about:'Тексты, брифы, планы, таблицы' },
+  { id:'img', name:'Картинки',  ico:'image', about:'Обложки, карточки, иллюстрации' },
+  { id:'vid', name:'Видео',     ico:'video', about:'Ролики, раскадровки, исходники' },
+  { id:'aud', name:'Аудио',     ico:'audio', about:'Озвучка, подкасты, джинглы' }
+];
+const APPR_TYPES = [
+  { id:'topic',   name:'Темы',       ico:'bulb'  },
+  { id:'article', name:'Тексты',     ico:'doc'   },
+  { id:'image',   name:'Изображения',ico:'image' },
+  { id:'frame',   name:'Кадры',      ico:'video' }
+];
+const APPR_ST = [
+  { id:'pending',  name:'На рассмотрении', cls:'badge-gold',  dot:'var(--gold)'  },
+  { id:'approved', name:'Утверждено',      cls:'badge-mint',  dot:'var(--mint)'  },
+  { id:'revision', name:'На доработку',    cls:'badge-amber', dot:'var(--amber)' },
+  { id:'rejected', name:'Отклонено',       cls:'badge-coral', dot:'var(--coral)' }
+];
+const EV_TYPES = {
+  task:{ name:'Задача',      cls:'ev-task' },
+  meet:{ name:'Встреча',     cls:'ev-meet' },
+  dead:{ name:'Дедлайн',     cls:'ev-dead' },
+  pub: {name:'Сделано',      cls:'ev-pub'  }
+};
+const SRC_ICO = { ga:'analytics', ads:'megaphone', fb:'target', social:'mindmap', api:'chip', site:'globe' };
+
+/* ============================================================
+   Состояние. Живёт только в памяти: localStorage не используется.
+   ============================================================ */
+const S = {
+  route:'chat',
+  chatId:'c1',
+  libCat:null,
+  apprView:'feed',
+  apprTab:'pending',   /* На утверждение | Решённые (постановка владельца 08.09) */
+  apprPeriod:'all',    /* период по дате решения: today | 7 | 15 | 30 | all */
+  apprType:'all',
+  apprAgent:'all',
+  apprGroup:'none',
+  calTab:'cal',
+  mapOpen:{},          /* какие ветки ментальной карты развёрнуты (слои и узлы) */
+  mapAccOpen:{},       /* аккордеоны направлений под картой */
+  eventId:null,
+  openBranch:{},
+  hitNodes:{},
+  agentId:null,        /* открытая карточка агента (маршрут agent) */
+  mode:'work',         /* 'work' | 'game' — правка владельца 09.09: офис это режим */
+  anKind:null,         /* детальный экран аналитики: llm | ga4 */
+  lib:{ active:'L', bookmarks:[],
+        panels:{ L:{ root:'canon',  path:'', sort:'name', asc:true, q:'', hidden:false, sel:null },
+                 R:{ root:'outbox', path:'', sort:'name', asc:true, q:'', hidden:false, sel:null } } },
+  mailView:{},         /* письмо: text | html */
+  chats: clone(DATA.chats),
+  approvals: clone(DATA.approvals),
+  metrics: clone(DATA.metrics),
+  openCmt:{},
+  /* Почта: фильтры столбцов, какой столбец открыт на узком экране,
+     и какие письма развёрнуты телом. Тело подтягивается из библиотеки
+     по нажатию — держать его в памяти для всей ленты незачем. */
+  mailKind:'all',
+  mailStatus:'all',
+  mailCol:'in',
+  mailOpen:{},
+  seq: 100
+};
+function nextId(p){ S.seq += 1; return p + S.seq; }
+
+/* ============================================================
+   Каркас: сайдбар, шапка, маршрутизация
+   ============================================================ */
+/* Первый пункт навигации — «+ Новый чат»: заметная кнопка над разделами
+   (#newChatTop, макет 28.08). Дублировать её строкой в NAV не нужно. */
+const NAV = [
+  { id:'projects',  name:'Проекты',         ico:'folder' },
+  { id:'library',   name:'Библиотека',      ico:'library' },
+  { id:'agents',    name:'Мои агенты',      ico:'agents' },
+  { id:'analytics', name:'Аналитика',       ico:'analytics' },
+  { id:'approvals', name:'Утверждение',     ico:'approve' },
+  { id:'mail',      name:'Почта',           ico:'mail' },
+  { id:'calendar',  name:'Календарь и цели',ico:'calendar' }
+];
+
+function pendingCount(){ return S.approvals.filter(a => a.status === 'pending').length; }
+/* Значок у «Почты» — только непрочитанные входящие: исходящие ждут не внимания,
+   а решения, и у них своё место на самом экране. */
+function mailNewCount(){
+  return (mailData().inbox || []).filter(m => m.status === 'new').length;
+}
+
+/* Подсветка следует типу открытого чата (пункт 4 постановки 28.08):
+   проектная ветка — «Проекты», агентская — «Мои агенты». */
+function activeNavId(){
+  if (S.route === 'agent') return 'agents';
+  if (S.route === 'andetail') return 'analytics';
+  if (S.route !== 'chat') return S.route;
+  const ch = byId(S.chats, S.chatId) || (S.chats || [])[0];
+  return (ch && ch.project) ? 'projects' : 'agents';
+}
+
+function renderNav(){
+  const p = pendingCount();
+  const active = activeNavId();
+  $('#nav').innerHTML = NAV.map(n =>
+    '<button class="nav-item" data-nav="'+n.id+'" aria-current="'+(active===n.id)+'">' +
+      ico(n.ico, 19, 1.8) +
+      '<span class="nav-label">'+n.name+'</span>' +
+      (n.id==='approvals' && p ? '<span class="nav-badge num">'+p+'</span>' : '') +
+      (n.id==='mail' && mailNewCount() ? '<span class="nav-badge num">'+mailNewCount()+'</span>' : '') +
+    '</button>'
+  ).join('');
+}
+
+function renderChatList(){
+  const list = S.chats || [];
+  if (!list.length){
+    $('#chatList').innerHTML =
+      '<div class="kempty">Пока нет веток. Нажми «+», чтобы начать.</div>';
+    return;
+  }
+  $('#chatList').innerHTML = list.map(c =>
+    '<button class="chat-row" data-chat="'+c.id+'" data-active="'+(S.route==='chat'&&S.chatId===c.id?1:0)+'">' +
+      '<span class="chat-row-top">' +
+        '<span class="chat-row-title">'+esc(c.title)+'</span>' +
+        '<span class="chat-row-time">'+esc(c.updated||'')+'</span>' +
+      '</span>' +
+      '<span class="chat-row-prev">'+esc(c.preview||'Пока пусто')+'</span>' +
+      '<span class="chat-row-tag">'+esc(c.tag||'')+'</span>' +
+    '</button>'
+  ).join('');
+}
+
+/* Шапка: хлебные крошки + действия раздела */
+function renderTop(){
+  const c = crumbsFor();
+  $('#crumbs').innerHTML = c.map((x,i) =>
+    (i ? '<span class="crumb-sep">'+ico('right',13,2)+'</span>' : '') +
+    (x.to
+      ? '<button class="crumb" data-go="'+x.to+'">'+esc(x.name)+'</button>'
+      : '<span class="'+(i===c.length-1?'page-title':'crumb')+'">'+esc(x.name)+'</span>')
+  ).join('');
+  $('#topRight').innerHTML = topActions();
+}
+
+function crumbsFor(){
+  switch (S.route){
+    case 'chat': {
+      /* «Главный чат»-контейнера нет: чат живёт под своим разделом (28.08) */
+      const ch = byId(S.chats, S.chatId) || (S.chats || [])[0];
+      if (!ch) return [{ name:'Чат' }];
+      if (ch.project) return [{ name:'Проекты', to:'projects' }, { name:ch.title }];
+      return [{ name:'Мои агенты', to:'agents' }, { name:ch.title }];
+    }
+    case 'projects':  return [{ name:'Проекты' }];
+    case 'library':   return [{ name:'Библиотека' }];
+    case 'agents':    return [{ name:'Мои агенты' }];
+    case 'agent': {
+      const a = byId(AGENTS, S.agentId);
+      return [{ name:'Мои агенты', to:'agents' }, { name: a ? a.title : 'Агент' }];
+    }
+    case 'analytics': return [{ name:'Аналитика' }];
+    case 'andetail':  return [{ name:'Аналитика', to:'analytics' },
+                              { name: S.anKind === 'ga4' ? 'GA4 — по сайтам' : 'Расход на модели — LiteLLM' }];
+    case 'approvals': return [{ name:'Утверждение материалов' }];
+    case 'calendar':  return [{ name:'Календарь и цели' }];
+  }
+  return [{ name:'Max Squad' }];
+}
+
+/* Подпись кнопки шапки. На узком экране (≤700px, app.css) текст прячется
+   визуально — остаются иконки; имя для читалок даёт aria-label, для мыши — title,
+   для пальца — долгое нажатие (data-tip, обработчик у тумблера режимов).
+   Решение владельца 23.11.2026. */
+function tbL(text){ return '<span class="tb-l">'+esc(text)+'</span>'; }
+function tbA(label, title){
+  return ' aria-label="'+esc(label)+'" title="'+esc(title || label)+'" data-tip="'+esc(label)+'"';
+}
+
+function topActions(){
+  const search = '<span class="field" style="width:230px"><span>'+ico('search',15)+'</span>' +
+    '<input type="search" placeholder="Поиск по всему" aria-label="Поиск"></span>';
+  switch (S.route){
+    case 'chat': {
+      /* Сверху — КТО отвечает в ветке (собеседник), снизу у поля ввода —
+         НА ЧЁМ (слот модели). Это два разных контрола (пункт 3, 28.08). */
+      const ch = byId(S.chats, S.chatId) || (S.chats || [])[0];
+      if (!ch) return search;
+      const sp = speakerOf(ch.agent);
+      return search + '<span class="pop-wrap">' +
+          '<button class="btn btn-ghost" data-pop="agent" aria-expanded="false"' +
+              tbA('Собеседник: '+sp.name, 'Собеседник этой ветки: '+sp.name) + '>' +
+            avHTML(sp,'av-sm') + tbL(sp.name) + ico('down',14,2) +
+          '</button>' +
+          '<span class="pop pop-r" id="popAgentTop" hidden></span>' +
+        '</span>';
+    }
+    case 'projects':
+      /* Карточки собираются из канона: своих проектов приложение не заводит.
+         Кнопка делает git pull в клоне и пересобирает карточки. */
+      return search + canonRefreshBtn();
+    case 'library':
+      return search;
+    case 'agents':
+      /* «Журнал» — живой (call_journal, дельта 5). Состав — из ROSTER.md канона. */
+      return '<button class="btn btn-ghost" data-act="agents-log"'+tbA('Журнал вызовов')+'>'+ico('clock',15)+tbL('Журнал')+'</button>' +
+        canonRefreshBtn();
+    case 'agent': {
+      const a = byId(AGENTS, S.agentId);
+      return a ? '<button class="btn btn-primary" data-agent="'+esc(a.id)+'"'+tbA('Открыть ветку')+'>'+ico('chat',15)+tbL('Открыть ветку')+'</button>' : '';
+    }
+    case 'analytics':
+      return '<span class="pop-wrap">' +
+          '<button class="btn btn-ghost" data-pop="widgets"'+tbA('Виджеты')+'>'+ico('sliders',15)+tbL('Виджеты')+ico('down',14,2)+'</button>' +
+          '<span class="pop pop-r" id="popWidgets" hidden></span>' +
+        '</span>' + periodSegHTML();
+    case 'andetail': {
+      const kind = S.anKind === 'ga4' ? 'ga4' : 'litellm';
+      return '<a class="btn btn-ghost" href="/api/analytics/'+kind+'/csv?days='+(S.anDays||7)+'" download'+tbA('Экспорт CSV')+'>' +
+          ico('upload',15)+tbL('Экспорт CSV')+'</a>' + periodSegHTML();
+    }
+    case 'approvals': {
+      const n = pendingCount();
+      const q = n+' '+plural(n,'материал','материала','материалов')+' в очереди';
+      /* Не кнопка: на узком экране остаётся число, полный текст — для читалок и в title */
+      return '<span class="badge badge-on-dark" title="'+q+'">'+n+tbL(' '+plural(n,'материал','материала','материалов')+' в очереди')+'</span>' +
+        '<span class="seg" role="group" aria-label="Вид">' +
+          '<button data-view="feed"   aria-pressed="'+(S.apprView==='feed')+'"'+tbA('Лента')+'>'+ico('feed',14,1.9)+tbL('Лента')+'</button>' +
+          '<button data-view="kanban" aria-pressed="'+(S.apprView==='kanban')+'"'+tbA('Канбан')+'>'+ico('kanban',14,1.6)+tbL('Канбан')+'</button>' +
+        '</span>';
+    }
+    case 'calendar':
+      return '<span class="tabs" role="tablist">' +
+          '<button role="tab" data-tab="cal" aria-selected="'+(S.calTab==='cal')+'"'+tbA('Календарь')+'>'+ico('calendar',14,1.8)+tbL('Календарь')+'</button>' +
+          '<button role="tab" data-tab="map" aria-selected="'+(S.calTab==='map')+'"'+tbA('Карта целей')+'>'+ico('mindmap',14,1.8)+tbL('Карта целей')+'</button>' +
+        '</span>';
+    default:
+      return search;
+  }
+}
+
+/* Иконки у периода нет — на узком экране остаётся число, «дн» прячется */
+function periodSegHTML(){
+  return '<span class="seg" role="group" aria-label="Период">' +
+    [7,14,30,90].map(d =>
+      '<button data-period="'+d+'" aria-pressed="'+((S.anDays||7)===d)+'"'+tbA(d+' дней', 'Период: '+d+' дней')+'>'+d+tbL(' дн')+'</button>').join('') +
+  '</span>';
+}
+
+function canonRefreshBtn(){
+  return '<button class="btn btn-ghost" data-act="canon-refresh"'+tbA('Обновить из канона', 'Обновить из канона: git pull в клоне канона и пересборка карточек')+'>' +
+    ico('rotate',15)+tbL('Обновить из канона')+'</button>';
+}
+
+/* ---- уведомления ---- */
+function toast(text, kind){
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.setAttribute('data-in','0');
+  const i = kind === 'no' ? 'x' : kind === 'rev' ? 'rotate' : 'check';
+  const col = kind === 'no' ? 'var(--coral)' : kind === 'rev' ? 'var(--amber)' : 'var(--mint)';
+  el.innerHTML = '<span style="color:'+col+'">'+ico(i,17,2)+'</span><span>'+esc(text)+'</span>';
+  $('#toasts').appendChild(el);
+  requestAnimationFrame(() => { el.setAttribute('data-in','1'); });
+  setTimeout(() => {
+    el.setAttribute('data-out','1');
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+  }, 2600);
+}
+
+/* ---- всплывающие панели: растут от своей кнопки, не из центра ---- */
+function closePops(except){
+  $$('.pop').forEach(p => { if (p !== except){ p.hidden = true; p.setAttribute('aria-hidden','true'); } });
+  $$('[data-pop]').forEach(b => b.setAttribute('aria-expanded','false'));
+}
+function openPop(el, html){
+  if (html != null) el.innerHTML = html;
+  closePops(el);
+  el.hidden = false;
+  el.setAttribute('aria-hidden','false');
+}
+
+/* ---- маршрутизация ---- */
+function go(route, opts){
+  const o = opts || {};
+  S.route = route;
+  if (o.chatId) S.chatId = o.chatId;
+  if (o.agentId) S.agentId = o.agentId;
+  if (o.anKind) S.anKind = o.anKind;
+  if (o.fm){
+    const pid = o.fm.panel || 'L';
+    Object.assign(S.lib.panels[pid], { root:o.fm.root, path:o.fm.path || '', sel:null, q:'' });
+    S.lib.active = pid;
+  }
+  if ('libCat' in o) S.libCat = o.libCat;
+  if (o.calTab) S.calTab = o.calTab;
+  closePops();
+  render();
+  if (o.focusComposer) { const t = $('#composerInput'); if (t) t.focus(); }
+}
+
+function render(){
+  renderNav();
+  renderChatList();
+  renderTop();
+  const v = $('#view');
+  v.innerHTML = viewHTML();
+  v.classList.remove('enter');
+  void v.offsetWidth;           /* перезапуск анимации входа */
+  v.classList.add('enter');
+  afterRender();
+}
+
+function viewHTML(){
+  switch (S.route){
+    case 'chat':      return viewChat();
+    case 'projects':  return viewProjects();
+    case 'library':   return viewLibrary();
+    case 'agents':    return viewAgents();
+    case 'agent':     return viewAgentCard();
+    case 'analytics': return viewAnalytics();
+    case 'andetail':  return viewAnDetail();
+    case 'approvals': return viewApprovals();
+    case 'mail':      return viewMail();
+    case 'calendar':  return S.calTab === 'map' ? viewMap() : viewCalendar();
+  }
+  return '';
+}
+
+/* Дорисовка после вставки разметки: то, что нельзя выразить строкой. */
+function afterRender(){
+  if (S.route === 'chat')      chatMounted();
+  if (S.route === 'analytics') sparksMounted();
+
+  if (S.route === 'calendar' && S.calTab === 'cal' &&
+      typeof window.calMounted === 'function') window.calMounted();
+
+  /* Карта целей: масштаб живёт, пока карта открыта. Ушли с неё — вернётся 100 %
+     (постановка 09.09), поэтому сбрасываем ровно при уходе, а не при каждой отрисовке:
+     разворачивание ветки перерисовывает экран, и масштаб не должен от этого прыгать. */
+  if (S.route === 'calendar' && S.calTab === 'map') mmMount();
+  else MM_K = 1;
+}
+
+/* ============================================================
+   МОДУЛЬ 1 — Чат (он же чат проекта и чат агента)
+   ============================================================ */
+function speakerOf(who){ return SPEAK[who] || SPEAK.me; }
+
+function avHTML(sp, cls){
+  const tone = sp.tone === 'ink' ? ' av-ink' : '';
+  if (sp.portrait)
+    return '<span class="av av-img'+(cls?' '+cls:'')+'"><img src="'+esc(sp.portrait)+'" alt="'+esc(sp.name || '')+'" loading="lazy"></span>';
+  return '<span class="av'+tone+(cls?' '+cls:'')+'">'+esc(sp.initials)+'</span>';
+}
+function agentAvHTML(a, cls){
+  if (a.portrait)
+    return '<span class="av av-img '+cls+'"><img src="'+esc(a.portrait)+'" alt="'+esc(a.title)+'" loading="lazy"></span>';
+  return '<span class="av '+cls+(a.connected?'':' av-ink')+'">'+esc(a.initials)+'</span>';
+}
+
+function msgHTML(m, isNew){
+  const sp = speakerOf(m.who);
+  const me = m.who === 'me';
+  let body = (m.text || []).map(t => '<p>'+t+'</p>').join('');
+  if (m.list) body += '<ul>'+m.list.map(li => '<li>'+li+'</li>').join('')+'</ul>';
+  (m.files || []).forEach(f => {
+    const i = f.category === 'img' ? 'image' : f.category === 'vid' ? 'video'
+            : f.category === 'aud' ? 'audio' : 'doc';
+    body += f.deleted
+      ? '<span class="msg-file msg-file-gone">'+ico(i,18)+
+        '<span><b>'+esc(f.title)+'</b><span class="num">удалён из библиотеки</span></span></span>'
+      : '<a class="msg-file" href="'+esc(f.url)+'" download>'+ico(i,18)+
+        '<span><b>'+esc(f.title)+'</b><span class="num">'+esc(f.size||'')+'</span></span></a>';
+  });
+  return '<div class="msg msg-'+(me?'me':'agent')+(isNew?' msg-new':'')+'">' +
+      avHTML(sp) +
+      '<div class="msg-b">' +
+        '<div class="msg-meta"><span class="msg-who">'+esc(sp.name)+'</span>' +
+        '<span class="msg-time">'+esc(m.time)+'</span></div>' +
+        '<div class="bub">'+body+'</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function chatSubtitle(ch){
+  if (!ch) return '';
+  const sp = SPEAK[ch.agent];
+  /* Модели агентов, кроме Арчи, в приложении не показываются (решение 04.09) */
+  if (ch.project) return 'Проект · отвечает ' + (sp ? sp.name : 'Оркестратор') +
+    ', контекст и файлы проекта уходят ему';
+  return sp ? (sp.role || '') : '';
+}
+
+function viewChat(){
+  const ch = byId(S.chats, S.chatId) || (S.chats || [])[0];
+  if (!ch){
+    return '<div class="view-pad"><div class="empty">' + ico('chat',30,1.6) +
+      '<b>Пока нет ни одной ветки</b>' +
+      '<span>Нажми «+» рядом с «Недавние чаты» и выбери собеседника.</span></div></div>';
+  }
+  const sp = speakerOf(ch.agent);
+  /* Модель ветки не выбирается (07.09.2026): у Арчи — позиции его карточки,
+     чип ведёт туда; у остальных модель ставит профиль обёртки и не показывается. */
+  const isArchie = ch.agent === 'orchestrator';
+
+  const notice = ch.connected === false
+    ? '<div class="msg msg-note"><div class="bub bub-warn">' +
+        esc(sp.name) + ' ещё не подключён к приложению — это Шаг 3 плана. ' +
+        'Написать в ветку можно, ответа не будет. Отвечает пока только Оркестратор.' +
+      '</div></div>'
+    : '';
+
+  const head = ch.project
+    ? '<span class="proj-ico" style="width:34px;height:34px;border-radius:10px">'+ico('folder',18)+'</span>'
+    : '<span class="av-wrap">' + avHTML(sp) +
+      '<span class="dot dot-'+(ch.connected ? 'online' : 'offline')+'"></span></span>';
+
+  return '<div class="chat">' +
+    '<section class="thread">' +
+      '<header class="thread-head">' + head +
+        '<span style="flex:1;min-width:0"><h3>'+esc(ch.title)+'</h3>' +
+        '<span class="sub">'+esc(chatSubtitle(ch))+'</span></span>' +
+        (ch.project
+          ? '<span class="badge badge-gold">'+ico('folder',13,1.9)+esc(ch.project)+'</span>' : '') +
+        (ch.connected === false
+          ? '<span class="badge badge-mute"><i></i>не подключён</span>' : '') +
+      '</header>' +
+      '<div class="thread-body scroll scroll-lt" id="threadBody">' +
+        notice +
+        (ch.messages || []).map(m => msgHTML(m,false)).join('') +
+      '</div>' +
+    '</section>' +
+    '<form class="composer" id="composer">' +
+      '<div class="attach-row" id="attachRow" hidden></div>' +
+      '<textarea id="composerInput" rows="1" aria-label="Сообщение в чат" placeholder="Напиши задачу или вопрос… Enter — отправить, Shift+Enter — новая строка"></textarea>' +
+      '<div class="composer-bar">' +
+        '<button type="button" class="ic-lt" data-act="attach" title="Прикрепить файл" aria-label="Прикрепить файл">'+ico('clip',18)+'</button>' +
+        '<input type="file" id="chatFile" multiple hidden>' +
+        (isArchie ? archieChipHTML() : '') +
+        modeSegHTML(ch) +
+        '<span class="hint-lt" style="margin-left:4px">'+esc(chatCost(ch))+'</span>' +
+        '<button type="submit" class="send" id="sendBtn" data-empty="1" title="Отправить" aria-label="Отправить">'+ico('send',18,2)+'</button>' +
+      '</div>' +
+    '</form>' +
+  '</div>';
+}
+
+/* Чат v1.5: режим ветки — Plan / Act. Клик по активному выключает оба;
+   состояние хранится за веткой (PATCH {mode}) и уходит агенту с каждым сообщением. */
+function modeSegHTML(ch){
+  const cur = (ch && ch.mode) || null;
+  const tg = (id, label, title) =>
+    '<button type="button" class="mode-tg" data-mode="'+id+'" aria-pressed="'+(cur===id)+'" ' +
+      'title="'+esc(title)+'" aria-label="'+esc(title)+'">'+label+'</button>';
+  return '<span class="mode-seg" role="group" aria-label="Режим ветки">' +
+    tg('plan', 'Plan', 'Plan — агент только анализирует и предлагает план, ничего не выполняет') +
+    tg('act',  'Act',  'Act — агент выполняет до результата без промежуточных вопросов') +
+  '</span>';
+}
+
+function chatCost(ch){
+  const n = (ch && ch.messages ? ch.messages.length : 0);
+  return 'Контекст: ' + n + ' ' + plural(n,'сообщение','сообщения','сообщений');
+}
+
+/* Чип «на чём отвечает Арчи» — справка из позиций его карточки, клик ведёт туда. */
+function archieRouteLabel(){
+  const r = (window.ARCHIE && window.ARCHIE.route) || null;
+  if (!r) return 'Модель';
+  if (r.via_litellm) return 'LiteLLM · ' + r.model;
+  const cm = ((window.ARCHIE.claude_models || []).find(m => m.id === r.claude_model) || {}).title || r.claude_model;
+  return 'Claude Code · ' + cm;
+}
+function archieChipHTML(){
+  return '<button type="button" class="model-pick" data-agentcard="orchestrator" ' +
+      'title="Модели Арчи — в его карточке">' +
+    '<span class="sp">'+ico('spark',14,1.8)+'</span><span class="lbl">'+esc(archieRouteLabel())+'</span>'+ico('right',12,2)+'</button>';
+}
+
+/* Пункт 3 (28.08): выбор собеседника ветки — верхний правый контрол чата.
+   В проектной ветке — те же четыре агента: все они подключены к проектам. */
+function agentPopHTML(){
+  const ch = byId(S.chats, S.chatId) || (S.chats || [])[0];
+  const cur = ch ? ch.agent : null;
+  const conf = (ch && ch.participants) || [];
+  return '<div class="pop-head">Кто отвечает в этой ветке</div>' +
+    AGENTS.map(a =>
+      '<button class="pop-item" data-agentpick="'+esc(a.id)+'" role="menuitemradio" ' +
+          'aria-checked="'+(cur===a.id)+'"' +
+          (a.connected ? '' : ' data-off="1" aria-disabled="true"') + '>' +
+        avHTML(SPEAK[a.id] || { initials:a.initials, tone:'ink' }, 'av-sm') +
+        '<span><b style="display:block;font-weight:600;font-size:12.5px">'+esc(a.title)+'</b>' +
+        '<span style="display:block;font-size:12px;color:var(--ink-3)">'+esc(a.note||'')+'</span></span>' +
+        '<span class="tick">'+ico('check',15,2.2)+'</span>' +
+      '</button>').join('') +
+    /* Конференция v1 (Пакет 2 п.B): участники отвечают по очереди после ведущего */
+    '<div class="pop-head" style="margin-top:6px">Конференция — отвечают после ведущего</div>' +
+    AGENTS.filter(a => a.id !== cur).map(a =>
+      '<button class="pop-item" data-confpick="'+esc(a.id)+'" role="menuitemcheckbox" ' +
+          'aria-checked="'+conf.includes(a.id)+'"' +
+          (a.connected ? '' : ' data-off="1" aria-disabled="true"') + '>' +
+        avHTML(SPEAK[a.id] || { initials:a.initials, tone:'ink' }, 'av-sm') +
+        '<span><b style="display:block;font-weight:600;font-size:12.5px">'+esc(a.title)+'</b>' +
+        '<span style="display:block;font-size:12px;color:var(--ink-3)">' +
+          (conf.includes(a.id) ? 'участвует — нажми, чтобы убрать' : 'нажми, чтобы добавить') +
+        '</span></span>' +
+        '<span class="tick">'+ico('check',15,2.2)+'</span>' +
+      '</button>').join('');
+}
+
+/* Заготовленных ответов нет ни одного: отвечают живые агенты через бэкенд. */
+function replyFor(){
+  return null;
+}
+
+function chatMounted(){
+  const body = $('#threadBody');
+  if (body) body.scrollTop = body.scrollHeight;
+  const ta = $('#composerInput');
+  if (!ta) return;
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 150) + 'px'; };
+  ta.addEventListener('input', () => {
+    grow();
+    $('#sendBtn').setAttribute('data-empty', ta.value.trim() ? '0' : '1');
+  });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+  });
+  $('#composer').addEventListener('submit', e => { e.preventDefault(); sendMessage(); });
+  grow();
+}
+
+let replyTimer = null;
+function sendMessage(){
+  const ta = $('#composerInput');
+  const text = ta.value.trim();
+  if (!text) return;
+  const ch = byId(S.chats, S.chatId);
+  const body = $('#threadBody');
+  const t = NOW.time;
+
+  const mine = { who:'me', time:t, text:[esc(text)] };
+  ch.messages.push(mine);
+  ch.preview = text;
+  ch.updated = t;
+  ch.sortKey = 9999;
+  body.insertAdjacentHTML('beforeend', msgHTML(mine, true));
+  ta.value = ''; ta.style.height = 'auto';
+  $('#sendBtn').setAttribute('data-empty','1');
+  body.scrollTop = body.scrollHeight;
+  renderChatList();
+
+  const sp = speakerOf(replyFor(ch,0).who);
+  body.insertAdjacentHTML('beforeend',
+    '<div class="msg msg-agent msg-new" id="typingRow">'+avHTML(sp) +
+    '<div class="msg-b"><div class="msg-meta"><span class="msg-who">'+esc(sp.name)+'</span></div>' +
+    '<div class="bub"><span class="typing"><i></i><i></i><i></i></span></div></div></div>');
+  body.scrollTop = body.scrollHeight;
+
+  clearTimeout(replyTimer);
+  replyTimer = setTimeout(() => {
+    const row = $('#typingRow');
+    if (!row) return;
+    const r = replyFor(ch, ch.messages.length);
+    r.time = NOW.time;
+    ch.messages.push(r);
+    ch.preview = r.text[0];
+    row.outerHTML = msgHTML(r, true);
+    const b = $('#threadBody');
+    if (b) b.scrollTop = b.scrollHeight;
+    renderChatList();
+  }, 1100);
+}
+
+/* Открыть чат сущности: если его нет — завести на лету. */
+function openEntityChat(kind, refId){
+  let ch = null;
+  for (let i=0;i<S.chats.length;i++){
+    if (S.chats[i].kind === kind && S.chats[i].ref === refId){ ch = S.chats[i]; break; }
+  }
+  if (!ch){
+    const name = kind === 'project' ? PROJ[refId].name : SPEAK[refId].name;
+    ch = { id:nextId('c'), kind:kind, ref:refId, tag: kind === 'project' ? 'Проект' : name,
+      title: kind === 'project' ? name + ' — обсуждение' : name + ' — новый диалог',
+      updated:NOW.time, sortKey:9999, preview:'Новый чат. Напиши первое сообщение.',
+      messages:[{ who: kind === 'project' ? 'archi' : refId, time:NOW.time,
+        text:[ kind === 'project'
+          ? 'Открыл чат проекта «'+esc(PROJ[refId].name)+'». Контекст проекта подхвачен: бриф, файлы и история задач.'
+          : 'На связи. Чем помочь?' ] }] };
+    S.chats.push(ch);
+  }
+  go('chat', { chatId: ch.id, focusComposer: true });
+}
+
+/* ============================================================
+   МОДУЛЬ 2 — Проекты
+   ============================================================ */
+function emptyHTML(icon, line){
+  return '<div class="view-pad"><div class="empty">' + ico(icon,30,1.6) +
+    '<b>' + esc(line) + '</b></div></div>';
+}
+
+function canonTagHTML(){
+  const c = window.CANON || {};
+  if (!c.head_short) return '';
+  const when = c.synced_at
+    ? new Date(c.synced_at).toLocaleString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })
+    : '';
+  return '<span class="canon-tag" title="Коммит канона, из которого собраны карточки">' +
+    ico('link',13,2) + 'канон <b class="num">' + esc(c.head_short) + '</b>' +
+    (when ? ' · <span class="num">' + esc(when) + '</span>' : '') +
+    (c.error ? ' · <span style="color:var(--coral)">' + esc(c.error) + '</span>' : '') +
+  '</span>';
+}
+
+function projRow(k, v){
+  return v ? '<span class="row"><span class="k">'+k+'</span><span class="v">'+esc(v)+'</span></span>' : '';
+}
+
+/* Карточка = BRIEF.md канона: поля шапки и первый абзац «Зачем проект».
+   Редактирования здесь нет — правится бриф, потом «Обновить из канона». */
+function viewProjects(){
+  const list = DATA.projects || [];
+  if (!list.length) return emptyHTML('folder', 'В каноне нет ни одного BRIEF.md с шапкой project:. Нажми «Обновить из канона» после git pull.');
+  const cards = list.map(p =>
+    '<button class="sheet proj" data-project="'+esc(p.id)+'">' +
+      '<span class="proj-top"><span class="proj-ico">'+ico('folder',18)+'</span>' +
+        '<span style="min-width:0"><h3>'+esc(p.name)+'</h3>' +
+        '<span class="client">'+esc(p.domain || p.node_title || 'без домена')+'</span></span></span>' +
+      (p.status_text ? '<span class="proj-status"><i></i><span>'+esc(p.status_text)+'</span></span>' : '') +
+      '<p>'+esc(p.description || 'В брифе нет раздела «Зачем проект».')+'</p>' +
+      '<span class="proj-meta">' +
+        projRow('Ведёт', p.lead_agent) +
+        projRow('Готовность', p.readiness) +
+        projRow('Гейт', p.next_gate) +
+        projRow('Цель', p.goal_link) +
+      '</span>' +
+      '<span class="proj-foot">' +
+        '<span class="st st-link" role="link" data-openfolder="'+esc(p.folder||'')+'" title="Открыть папку проекта в Библиотеке">'+ico('doc',13,1.9)+(p.files|0)+' '+plural(p.files|0,'файл','файла','файлов')+'</span>' +
+        '<span class="st">'+ico('chat',13,1.9)+(p.chats|0)+' '+plural(p.chats|0,'ветка','ветки','веток')+'</span>' +
+        (p.canon_updated ? '<span class="st" style="margin-left:auto" title="Поле updated в шапке брифа">'+ico('clock',13,1.9)+esc(p.canon_updated)+'</span>' : '') +
+      '</span>' +
+    '</button>').join('');
+  return '<div class="view-pad scroll">' +
+    '<div class="head-row"><div><h2>Проекты</h2>' +
+      '<div class="hint">Карточки собраны из брифов канона (Projects/&lt;имя&gt;/BRIEF.md). Вход в проект открывает его ветку: Оркестратор получает бриф и файлы проекта.</div></div>' +
+      '<div class="right">' + canonTagHTML() + '</div></div>' +
+    '<div class="grid grid-3">'+cards+'</div></div>';
+}
+
+/* ============================================================
+   МОДУЛЬ 3 — Библиотека: двухпанельный файловый менеджер (партия Б, 08.09)
+   Корни — белый список сервера (/api/files/roots): канон (только чтение),
+   рабочие папки Hermes и Миши Deep, сдачи агентов, корзина. Весь сервер сюда
+   не входит — кнопка «Сервер» ведёт в code-server. Данные — window.FM из
+   live.js; состояние панелей — S.lib (и localStorage на устройстве).
+   ============================================================ */
+const FM_SORTS = [['name','по имени'],['mtime','по дате'],['size','по размеру']];
+function fmPanel(id){ return S.lib.panels[id]; }
+function fmKey(p){ return p.root + '|' + p.path + '|' + (p.hidden ? 1 : 0); }
+function fmRoot(id){ return ((window.FM && window.FM.roots) || []).find(r => r.id === id) || null; }
+function fmList(p){ return (window.FM && window.FM.lists && window.FM.lists[fmKey(p)]) || null; }
+function fmItems(p){
+  const L = fmList(p);
+  if (!L || !L.items) return [];
+  const q = (p.q || '').trim().toLowerCase();
+  let items = L.items.filter(it => !q || (it.title || it.name).toLowerCase().indexOf(q) >= 0);
+  const dir = p.asc ? 1 : -1;
+  items = items.slice().sort((a, b) => {
+    if ((a.type === 'dir') !== (b.type === 'dir')) return a.type === 'dir' ? -1 : 1;
+    if (p.sort === 'mtime') return ((a.mtime || 0) - (b.mtime || 0)) * dir;
+    if (p.sort === 'size')  return ((a.size || 0) - (b.size || 0)) * dir;
+    return (a.title || a.name).localeCompare(b.title || b.name, 'ru') * dir;
+  });
+  return items;
+}
+function fmSel(p){ const items = fmItems(p); return (p.sel != null && items[p.sel]) ? items[p.sel] : null; }
+function fmWhen(ts){
+  return ts ? new Date(ts * 1000).toLocaleString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+}
+const FM_EXT = {
+  image:['png','jpg','jpeg','gif','webp','svg','avif','heic','bmp'],
+  video:['mp4','mov','avi','mkv','webm','m4v'],
+  audio:['mp3','wav','ogg','flac','m4a','aac'],
+  doc:['pdf','doc','docx','xls','xlsx','ppt','pptx','odt','csv','md','txt','json','yml','yaml','html','htm']
+};
+function fmExt(name){ return (/\.([a-z0-9]+)$/i.exec(name || '') || [,''])[1].toLowerCase(); }
+function fmIcon(it){
+  if (it.type === 'dir') return 'folder';
+  const e = fmExt(it.name);
+  for (const k in FM_EXT) if (FM_EXT[k].indexOf(e) >= 0) return k === 'doc' ? 'doc' : k;
+  return 'doc';
+}
+function fmJoin(a, b){ return a ? a + '/' + b : b; }
+function fmCrumbsHTML(id, p){
+  const r = fmRoot(p.root);
+  const segs = p.path ? p.path.split('/') : [];
+  let acc = '';
+  return '<div class="fm-crumbs">' +
+    '<button class="fm-crumb" data-fmgo="'+id+'" data-fmpath="" title="'+esc((r && r.host_base) || '')+'">'+ico(r && r.id === 'trash' ? 'x' : 'folder',13,2)+esc(r ? r.title : p.root)+'</button>' +
+    segs.map(s => { acc = fmJoin(acc, s);
+      return '<span class="crumb-sep">'+ico('right',12,2)+'</span><button class="fm-crumb" data-fmgo="'+id+'" data-fmpath="'+esc(acc)+'">'+esc(s)+'</button>'; }).join('') +
+  '</div>';
+}
+function fmRowHTML(id, it, i, p, isTrash){
+  const sel = p.sel === i && S.lib.active === id;
+  const name = it.title || it.name;
+  return '<div class="fm-row" role="option" tabindex="-1" data-fmrow="'+id+'" data-fmi="'+i+'" aria-selected="'+sel+'" data-type="'+it.type+'">' +
+    '<span class="fm-ico">'+ico(fmIcon(it),15,1.8)+'</span>' +
+    '<span class="fm-name">'+esc(name)+(it.link ? ' <i class="hint-lt">↗ ссылка</i>' : '')+
+      (isTrash ? '<span class="fm-sub">из '+esc((fmRoot(it.origin_root) || {}).title || it.origin_root)+' / '+esc(it.origin_path)+' · до '+esc(String(it.expires_at || '').slice(0,10))+'</span>' : '') +
+    '</span>' +
+    '<span class="fm-size num">'+(it.type === 'dir' ? (it.virtual ? '' : 'папка') : sizeFmt(it.size || 0))+'</span>' +
+    '<span class="fm-date num">'+esc(fmWhen(it.mtime))+'</span>' +
+  '</div>';
+}
+function fmPanelHTML(id){
+  const p = fmPanel(id);
+  const r = fmRoot(p.root);
+  const L = fmList(p);
+  const items = fmItems(p);
+  const isTrash = !!(L && L.trash);
+  const active = S.lib.active === id;
+  const bms = (S.lib.bookmarks || []);
+  const isBm = bms.some(b => b.root === p.root && b.path === p.path);
+  const roots = (window.FM && window.FM.roots) || [];
+  let body;
+  if (!L) body = '<div class="fm-empty">Загружаю…</div>';
+  else if (L.error) body = '<div class="fm-empty fm-err">'+esc(L.error)+'</div>';
+  else {
+    body = (p.path ? '<div class="fm-row fm-up" role="option" tabindex="-1" data-fmup="'+id+'"><span class="fm-ico">'+ico('back',15,1.8)+'</span><span class="fm-name">..</span><span class="fm-size num">вверх</span><span class="fm-date"></span></div>' : '') +
+      (items.length ? items.map((it, i) => fmRowHTML(id, it, i, p, isTrash)).join('')
+        : '<div class="fm-empty">'+(p.q ? 'Ничего не найдено по «'+esc(p.q)+'»' : (isTrash ? 'Корзина пуста' : 'Папка пуста'))+'</div>');
+  }
+  return '<section class="sheet fm-panel" data-fmpanel="'+id+'" data-active="'+(active?1:0)+'" data-writable="'+((L && L.writable) ? 1 : 0)+'">' +
+    '<div class="fm-tools">' +
+      '<select class="fm-select" data-fmroot="'+id+'" aria-label="Корень панели">' +
+        roots.map(x => '<option value="'+esc(x.id)+'"'+(x.id === p.root ? ' selected' : '')+'>'+esc(x.title)+(x.writable ? '' : ' · только чтение')+'</option>').join('') +
+      '</select>' +
+      '<span class="field fm-search"><span>'+ico('search',14)+'</span><input type="search" data-fmq="'+id+'" value="'+esc(p.q||'')+'" placeholder="Поиск в папке" aria-label="Поиск по имени в текущей папке"></span>' +
+      '<select class="fm-select fm-sort" data-fmsort="'+id+'" aria-label="Сортировка">' +
+        FM_SORTS.map(s => '<option value="'+s[0]+'"'+(p.sort === s[0] ? ' selected' : '')+'>'+s[1]+'</option>').join('') +
+      '</select>' +
+      '<button type="button" class="ic-lt" data-fmasc="'+id+'" title="'+(p.asc ? 'по возрастанию' : 'по убыванию')+'" aria-label="Порядок">'+ico(p.asc ? 'up' : 'downTrend',15,2)+'</button>' +
+      '<button type="button" class="ic-lt" data-fmhidden="'+id+'" aria-pressed="'+!!p.hidden+'" title="Скрытые файлы" aria-label="Скрытые файлы">'+ico(p.hidden ? 'eye' : 'eyeOff',15,1.8)+'</button>' +
+      '<button type="button" class="ic-lt" data-fmbm="'+id+'" aria-pressed="'+isBm+'" title="'+(isBm ? 'Убрать закладку' : 'Закладка на папку')+'" aria-label="Закладка">'+ico('star',15,1.8)+'</button>' +
+      '<button type="button" class="ic-lt" data-fmrefresh="'+id+'" title="Обновить" aria-label="Обновить">'+ico('rotate',15,2)+'</button>' +
+    '</div>' +
+    (bms.length ? '<div class="fm-bms">' + bms.map((b, i) =>
+      '<button type="button" class="chip" data-fmbmgo="'+id+'" data-fmbmi="'+i+'" aria-pressed="'+(b.root === p.root && b.path === p.path)+'">'+ico('star',12,2)+esc(b.title)+'</button>').join('') + '</div>' : '') +
+    fmCrumbsHTML(id, p) +
+    (r && !r.writable ? '<div class="fm-ro">'+ico('eye',12,2)+esc(r.note)+'</div>' : '') +
+    '<div class="fm-table scroll" role="listbox" aria-label="Файлы" data-fmtable="'+id+'">' + body + '</div>' +
+    '<div class="fm-foot"><span class="num">'+items.length+' '+plural(items.length,'элемент','элемента','элементов')+'</span>' +
+      (r ? '<span class="hint-lt num" title="Путь на сервере">'+esc(r.host_base)+(p.path ? '/'+esc(p.path) : '')+'</span>' : '') + '</div>' +
+  '</section>';
+}
+function fmActionsHTML(){
+  const id = S.lib.active, p = fmPanel(id), L = fmList(p), it = fmSel(p);
+  const other = id === 'L' ? 'R' : 'L';
+  const isTrash = !!(L && L.trash);
+  const w = !!(L && L.writable);
+  const wOther = !!(fmList(fmPanel(other)) || {}).writable && !(fmList(fmPanel(other)) || {}).trash;
+  const b = (act, key, label, on, icon) => '<button type="button" class="btn btn-lt btn-sm fm-act" data-fmact="'+act+'"'+(on ? '' : ' disabled')+'>' +
+    (icon ? ico(icon,14,2) : '') + (key ? '<kbd>'+key+'</kbd>' : '') + '<span>'+label+'</span></button>';
+  /* Телефон (≤900px, app.css): панель свёрнута по умолчанию в одну строку-ручку
+     «Действия · <выбранное>», касание разворачивает список кнопок. Развёрнутая
+     панель сворачивается сама после любого действия — список файлов снова виден.
+     Решение владельца 23.11.2026. На компьютере ручки нет, список — как раньше.
+     Состояние — S.lib.barOpen, в localStorage не пишется: при открытии — свёрнута. */
+  const open = !!S.lib.barOpen;
+  const head = '<div class="fm-actions" data-open="'+(open ? 1 : 0)+'">' +
+    '<button type="button" class="fm-bar-tg" data-fmbar aria-expanded="'+open+'" aria-controls="fmActsList">' +
+      ico('dots',16,2) + '<b>Действия</b>' +
+      (it ? '<span class="fm-bar-sel">'+esc(it.title || it.name)+'</span>' : '<span class="fm-bar-sel">ничего не выбрано</span>') +
+      '<span class="fm-bar-ch">'+ico('down',14,2)+'</span>' +
+    '</button><div class="fm-acts-list" id="fmActsList">';
+  if (isTrash){
+    return head +
+      b('restore','','Восстановить', !!it, 'rotate') + b('purge','','Удалить насовсем', !!it, 'x') +
+      '<button type="button" class="btn btn-lt btn-sm fm-act" data-fmrefreshall="1">'+ico('rotate',14,2)+'<span>Обновить</span></button>' + '</div></div>';
+  }
+  const file = it && it.type === 'file';
+  return head +
+    b('view','F3','Просмотр', file, 'eye') +
+    b('edit','F4','Правка', file && w, 'sliders') +
+    b('copy','F5','Копировать', !!it && !it.virtual && wOther, 'doc') +
+    b('move','F6','Переместить', !!it && !it.virtual && w && wOther, 'send') +
+    b('mkdir','F7','Папка', w, 'folder') +
+    b('trash','F8','В корзину', !!it && !it.virtual && w, 'x') +
+    b('upload','','Загрузить', w, 'upload') +
+    b('download','','Скачать', file, 'down') +
+    b('rename','','Переименовать', !!it && !it.virtual && w, 'link') +
+    '<button type="button" class="btn btn-lt btn-sm fm-act" data-fmrefreshall="1">'+ico('rotate',14,2)+'<span>Обновить</span></button>' +
+    '<span class="fm-hint">Tab — другая панель · Enter — открыть · Backspace — вверх</span>' +
+  '</div></div>';
+}
+function viewLibrary(){
+  if (!window.FM || !window.FM.roots || !window.FM.roots.length)
+    return emptyHTML('library', 'Библиотека загружается…');
+  const cs = (window.FM.meta && window.FM.meta.code_server) || '';
+  return '<div class="view-pad fm-wrap">' +
+    '<div class="head-row"><div><h2>Библиотека</h2>' +
+      '<div class="hint">Файлы агентов и канон по белому списку папок сервера. Две панели, как в Total Commander: копирование и перенос — между ними; удаление — в корзину на '+((window.FM.meta && window.FM.meta.trash_days) || 30)+' дней.</div></div>' +
+      '<div class="right">' +
+        '<button class="btn btn-ghost btn-sm" data-fmact="journal">'+ico('clock',14,2)+'Журнал операций</button>' +
+        (cs ? '<a class="btn btn-ghost btn-sm" href="'+esc(cs)+'" target="_blank" rel="noopener" title="Весь сервер — в code-server, не здесь">'+ico('chip',14,1.8)+'Сервер</a>' : '') +
+      '</div></div>' +
+    '<span class="seg seg-lt fm-tabs" role="group" aria-label="Панель">' +
+      '<button type="button" data-fmtab="L" aria-pressed="'+(S.lib.active==='L')+'">'+esc((fmRoot(fmPanel('L').root)||{}).title||'Левая')+'</button>' +
+      '<button type="button" data-fmtab="R" aria-pressed="'+(S.lib.active==='R')+'">'+esc((fmRoot(fmPanel('R').root)||{}).title||'Правая')+'</button></span>' +
+    '<div class="fm" data-active="'+S.lib.active+'">' + fmPanelHTML('L') + fmPanelHTML('R') + '</div>' +
+    fmActionsHTML() +
+    '<input type="file" id="fmUpload" multiple class="sr" tabindex="-1" aria-hidden="true">' +
+  '</div>';
+}
+function sizeFmt(bytes){
+  if (bytes >= 1073741824) return nfmt(bytes/1073741824, 2) + ' ГБ';
+  if (bytes >= 1048576) return nfmt(bytes/1048576, 1) + ' МБ';
+  if (bytes >= 1024)    return nfmt(bytes/1024, 0) + ' КБ';
+  return bytes + ' Б';
+}
+
+/* ============================================================
+/* ============================================================
+   МОДУЛЬ 4 — Мои агенты
+   ============================================================ */
+function agentRowHTML(a){
+  const dot = a.connected ? 'dot-online' : 'dot-off';
+  return '<div class="agent-row">' +
+    '<button class="agent-main" data-agent="'+esc(a.id)+'" title="Открыть ветку с '+esc(a.title)+'">' +
+      '<span class="av-wrap">'+agentAvHTML(a, 'agent-av')+
+        '<span class="dot '+dot+'" title="'+(a.connected ? 'раннер подключён' : 'не подключён')+'"></span></span>' +
+      '<span class="agent-row-txt"><b>'+esc(a.title)+'</b>' +
+        '<span>'+esc(a.role)+' · '+esc(a.wrapper_title || a.wrapper)+'</span>' +
+        (a.profile ? '<span class="idc num">'+esc(a.profile)+'</span>' : '') +
+      '</span>' +
+    '</button>' +
+    (a.connected ? '' : '<span class="badge badge-mute"><i></i>'+esc(a.why || 'не подключён')+'</span>') +
+    '<button class="agent-open" data-agentcard="'+esc(a.id)+'" title="Карточка агента" aria-label="Карточка: '+esc(a.title)+'">' +
+      ico('right',14,2.2)+'<span>Карточка</span></button>' +
+  '</div>';
+}
+
+/* Состав — строки ROSTER.md канона, имена — CHARACTERS.md. Три группы:
+   Арчи · Миша Deep · бригада Hermes (Димон первым). Клик по строке — ветка
+   с агентом; «Карточка» — роль, легенда, задачи; у Арчи там же его модели. */
+function viewAgents(){
+  if (!AGENTS.length) return emptyHTML('agents', 'В каноне не прочитался Agents/ROSTER.md — агентов нет. Нажми «Обновить из канона».');
+  const groups = (window.AGENT_GROUPS || []).filter(g => g.items.length);
+  const html = groups.map(g =>
+    '<div class="agents-group">' +
+      (groups.length > 1 ? '<div class="sec-title">'+esc(g.title)+'<i class="num">'+g.items.length+'</i></div>' : '') +
+      g.items.map(id => byId(AGENTS, id)).filter(Boolean).map(agentRowHTML).join('') +
+    '</div>').join('');
+  return '<div class="view-pad scroll">' +
+    '<div class="head-row"><div><h2>Мои агенты</h2>' +
+      '<div class="hint">Состав из канона (Agents/ROSTER.md, имена — CHARACTERS.md). Точка — статус раннера по обёртке; клик открывает ветку.</div></div>' +
+      '<div class="right">' + canonTagHTML() + '</div></div>' +
+    '<div class="sheet agents-list">'+html+'</div>' +
+  '</div>';
+}
+
+function cardRow(k, v){
+  return v ? '<div class="side-row"><span class="k">'+k+'</span><span class="v">'+esc(v)+'</span></div>' : '';
+}
+
+function viewAgentCard(){
+  const a = byId(AGENTS, S.agentId);
+  if (!a) return emptyHTML('agents', 'Такого агента в каноне нет.');
+  const dot = a.connected ? 'dot-online' : 'dot-off';
+  return '<div class="view-pad scroll">' +
+    '<div class="sheet agent-card">' +
+      '<div class="agent-card-head">' +
+        '<span class="av-wrap">'+agentAvHTML(a, 'agent-av-xl')+
+          '<span class="dot '+dot+'"></span></span>' +
+        '<div style="min-width:0"><h2>'+esc(a.title)+'</h2>' +
+          '<span class="sub">'+esc(a.role)+' · '+esc(a.wrapper_title || a.wrapper)+'</span>' +
+          (a.profile ? '<span class="idc num">id бота: '+esc(a.profile)+'</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="kv-list">' +
+        cardRow('Роль', a.role_full) +
+        cardRow('Задачи', a.tasks) +
+        cardRow('Обёртка', a.wrapper_full) +
+        cardRow('Легенда', a.legend) +
+        cardRow('Изюминка', a.quirk) +
+        cardRow('Портрет', a.portrait ? 'avatar.png из папки роли в каноне' : 'в каноне нет avatar.png — показываю инициалы') +
+        (a.connected ? '' : cardRow('Статус', a.why || 'не подключён')) +
+      '</div>' +
+      '<div class="agent-card-actions">' +
+        '<button class="btn btn-primary" data-agent="'+esc(a.id)+'">'+ico('chat',15)+'Открыть ветку</button>' +
+        '<button class="btn btn-lt" data-go="agents">'+ico('back',15)+'Все агенты</button>' +
+      '</div>' +
+    '</div>' +
+    (a.id === 'orchestrator' ? archieModelsHTML() : '') +
+  '</div>';
+}
+
+/* ---- Модели Арчи: шесть позиций, только здесь (§3 конверта 07.09) ---- */
+const POS_TITLES = {
+  primary:'Основная', alt:'Альтернатива', fallback:'Резерв моста чата',
+  gen_image:'Картинки', gen_video:'Видео', gen_audio:'Озвучка',
+  /* прежние слоты — чтобы старые записи журнала читались */
+  top1:'Топ_1', top2:'Топ_2', work1:'Рабочая_1', work2:'Рабочая_2', coder:'Кодер',
+  free_agent:'Бесплатный_Агент'
+};
+const POS_SUB = {
+  primary:'Claude Code по подписке Max — значение уходит в вызов claude -p --model',
+  alt:'одна модель шлюза LiteLLM из живого /model/info; включается явно',
+  fallback:'куда уходит тот же вопрос, когда исчерпан лимит подписки (chat/completions шлюза)',
+  gen_image:'генераторная модель для пайплайна картинок',
+  gen_video:'генераторная модель для пайплайна видео',
+  gen_audio:'генераторная модель озвучки — когда дойдёт до роликов'
+};
+
+function posModel(id){
+  const g = (window.ARCHIE && window.ARCHIE.gateway) || {};
+  for (const k in g){ const m = (g[k] || []).find(x => x.id === id); if (m) return m; }
+  return null;
+}
+
+function mcCurHTML(row){
+  if (!row.value) return '<span class="badge badge-amber"><i></i>не назначено</span>';
+  const m = posModel(row.value);
+  const bits = [];
+  if (m && m.resolves_to) bits.push('<span class="hint-lt">= ' + esc(m.resolves_to) + '</span>');
+  if (m && m.free) bits.push('<span class="badge badge-mint"><i></i>бесплатно</span>');
+  if (!m) bits.push('<span class="badge badge-coral"><i></i>нет в /model/info</span>');
+  return bits.join('');
+}
+
+function mcComboHTML(row, clearable){
+  return '<span class="mc-combo">' +
+      '<input class="input mc-input num" data-mcinput="'+esc(row.position)+'" ' +
+        'value="'+esc(row.value || '')+'" spellcheck="false" autocomplete="off" ' +
+        'placeholder="не назначено — выбери из списка или начни вводить" ' +
+        'aria-label="Модель позиции '+esc(POS_TITLES[row.position])+'" role="combobox" aria-expanded="false">' +
+      '<button type="button" class="mc-arrow" data-mcarrow="'+esc(row.position)+'" tabindex="-1" aria-label="Открыть список моделей">'+ico('down',16,2)+'</button>' +
+      '<div class="mc-list" data-mclist="'+esc(row.position)+'" hidden></div>' +
+      '<span class="mc-cur hint-lt">'+mcCurHTML(row)+'</span>' +
+    '</span>' +
+    (clearable && row.value
+      ? '<button type="button" class="mc-clear" data-mcclear="'+esc(row.position)+'" title="Оставить позицию пустой">Снять</button>'
+      : '');
+}
+
+function posHeadHTML(row, n){
+  const when = row.updated_at
+    ? new Date(row.updated_at).toLocaleString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+  return '<div class="pos-head"><span class="pos-n">'+n+'</span><b>'+esc(POS_TITLES[row.position])+'</b>' +
+      '<span class="pos-ver num" title="Версия растёт при каждом изменении'+(when ? '; последнее — '+esc(when) : '')+'">v'+row.version+'</span></div>' +
+    '<div class="pos-sub">'+esc(POS_SUB[row.position] || '')+'</div>';
+}
+
+function archieModelsHTML(){
+  const A = window.ARCHIE;
+  if (!A || !A.items) return '<div class="sheet models-card"><h3>Модели</h3><div class="kempty">Позиции моделей не загрузились.</div></div>';
+  const by = {}; A.items.forEach(r => { by[r.position] = r; });
+  const order = ['primary','alt','fallback','gen_image','gen_video','gen_audio'];
+  const src = A.gateway_error
+    ? '<div class="hint-lt" style="margin-top:8px;color:var(--coral)">Каталог /model/info шлюза недоступен: '+esc(A.gateway_error)+' — выбор по позициям 2–6 сейчас не работает.</div>'
+    : '';
+  const rows = order.map((pos, i) => {
+    const r = by[pos]; if (!r) return '';
+    let body = '';
+    if (pos === 'primary'){
+      body = '<span class="seg seg-lt" role="group" aria-label="Модель Claude Code">' +
+        (A.claude_models || []).map(m =>
+          '<button type="button" data-primary="'+esc(m.id)+'" aria-pressed="'+(r.value===m.id)+'">'+esc(m.title)+'</button>').join('') +
+        '</span>';
+    } else if (pos === 'alt'){
+      body = '<button type="button" class="switch" role="switch" aria-checked="'+(!!r.enabled)+'" data-altswitch="1"' +
+          (r.value ? '' : ' disabled title="Сначала выбери модель"') + '><i></i>' +
+          (r.enabled ? 'включена' : 'выключена') + '</button>' +
+        mcComboHTML(r, true);
+    } else {
+      body = mcComboHTML(r, pos !== 'fallback');
+    }
+    let hint = '';
+    if (pos === 'alt') hint = '<div class="pos-hint">Включена — Claude Code ходит в шлюз (ANTHROPIC_BASE_URL → LiteLLM, ключ vkey_orchestrator), расход виден в SpendLogs тегом <b>orchestrator</b>. Выключена — основная по подписке.</div>';
+    if (pos === 'gen_image') hint = '<div class="pos-hint">Пайплайнов медиа пока нет — позиции 4–6 держат выбор владельца, а не код пайплайна.</div>';
+    return '<div class="pos-row" data-pos="'+pos+'">' + posHeadHTML(r, i+1) +
+      '<div class="pos-body">'+body+'</div>' + hint + '</div>';
+  }).join('');
+  return '<div class="sheet models-card">' +
+    '<h3>Модели</h3>' +
+    '<div class="hint-lt" style="margin-top:5px;line-height:1.55">Настраиваются только здесь и только с панели владельца. Сейчас Арчи отвечает: <b>'+esc(archieRouteLabel())+'</b>. Каждое изменение поднимает версию; в журнале вызова остаётся позиция, версия и фактическая модель.</div>' +
+    src +
+    '<div style="margin-top:8px">'+rows+'</div>' +
+  '</div>';
+}
+
+/* ============================================================
+   МОДУЛЬ 5 — Аналитика
+   Графики рисуем сами: <path> из массива чисел, ни одной библиотеки.
+   ============================================================ */
+const SPK_W = 260, SPK_H = 56, SPK_PAD = 6;
+
+function sparkGeom(series){
+  const mn = Math.min.apply(null, series), mx = Math.max.apply(null, series);
+  const span = (mx - mn) || 1;
+  const stepX = (SPK_W - SPK_PAD * 2) / (series.length - 1);
+  return series.map((v,i) => ({
+    x: SPK_PAD + stepX * i,
+    y: SPK_PAD + (SPK_H - SPK_PAD * 2) * (1 - (v - mn) / span)
+  }));
+}
+function sparkSVG(m){
+  const pts = sparkGeom(m.series);
+  const line = pts.map((p,i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
+  const area = line + ' L' + pts[pts.length-1].x.toFixed(1) + ' ' + SPK_H + ' L' + pts[0].x.toFixed(1) + ' ' + SPK_H + ' Z';
+  const gid = 'g-' + m.id;
+  return '<svg viewBox="0 0 '+SPK_W+' '+SPK_H+'" preserveAspectRatio="none" aria-hidden="true">' +
+      '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0"   style="stop-color:var(--gold)"    stop-opacity=".34"/>' +
+        '<stop offset=".55" style="stop-color:var(--amber)"   stop-opacity=".14"/>' +
+        '<stop offset="1"   style="stop-color:var(--sheet)"   stop-opacity="0"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="s-'+m.id+'" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0" style="stop-color:var(--amber)"/>' +
+        '<stop offset="1" style="stop-color:var(--gold)"/>' +
+      '</linearGradient></defs>' +
+      '<g class="draw">' +
+        '<path class="ar" d="'+area+'" fill="url(#'+gid+')"/>' +
+        '<path class="ln" d="'+line+'" stroke="url(#s-'+m.id+')" vector-effect="non-scaling-stroke"/>' +
+      '</g></svg>';
+}
+
+function valueHTML(m){
+  const v = nfmt(m.value, m.dec || 0);
+  if (!m.unit) return v;
+  if (m.unit === '$') return v + '<small>&nbsp;$</small>';
+  return v + '<small>&nbsp;' + m.unit + '</small>';
+}
+function deltaHTML(m){
+  const good = (m.dir === 'up') === (m.good !== 'down');
+  const cls = m.delta === 0 ? 'delta-flat' : good ? 'delta-up' : 'delta-down';
+  const arrow = m.dir === 'up' ? 'up' : 'downTrend';
+  return '<span class="delta '+cls+'">'+ico(arrow,14,2)+nfmt(Math.abs(m.delta),1)+'%</span>';
+}
+
+function tileHTML(m, i){
+  /* Клик по виджету — детальный экран (А2, 08.09); «скрыть» остаётся отдельной кнопкой */
+  return '<article class="card tile" data-tile="'+m.id+'" data-tile-open="'+m.id+'" role="link" tabindex="0" ' +
+      'title="Открыть детали" style="animation-delay:'+(i*24)+'ms">' +
+      '<div class="tile-top">' +
+        '<span class="tile-src">'+ico(SRC_ICO[m.src] || 'globe',15,1.8)+'</span>' +
+        '<h3>'+esc(m.title)+'</h3>' +
+        '<button class="ic-lt" data-hide="'+m.id+'" title="Скрыть виджет" aria-label="Скрыть виджет '+esc(m.title)+'">'+ico('eyeOff',16)+'</button>' +
+      '</div>' +
+      '<div class="tile-val num">'+valueHTML(m)+'</div>' +
+      '<div class="tile-sub">'+deltaHTML(m)+'<span class="tile-note">'+esc(m.note)+'</span></div>' +
+      '<div class="spark" data-spark="'+m.id+'">' + sparkSVG(m) +
+        '<div class="spark-gl"></div><div class="spark-dot"></div>' +
+        '<div class="spark-hit"></div><div class="tip"></div>' +
+      '</div>' +
+      '<span class="tile-more">'+ico('right',14,2.2)+'</span>' +
+    '</article>';
+}
+
+/* ---- детальные экраны (А2, 08.09): данные — window.AN_DETAIL[kind:days] из live.js ---- */
+function money(v){ return nfmt(v || 0, v >= 10 ? 2 : 4) + ' $'; }
+function anShort(iso){ return iso ? iso.slice(5).replace('-', '.') : ''; }
+
+function barsHTML(series, fmt){
+  const mx = Math.max.apply(null, series.map(s => s.v).concat([0])) || 1;
+  return '<div class="bars">' + series.map((s, i) =>
+    '<i style="height:'+Math.max(2, Math.round(s.v / mx * 100))+'%;animation-delay:'+(i*8)+'ms" ' +
+      (s.v ? '' : 'data-zero="1" ') + 'data-tip="'+esc(s.label + ' · ' + fmt(s.v))+'"></i>').join('') +
+  '</div>' +
+  '<div class="bars-axis"><span>'+esc(series.length ? series[0].label : '')+'</span>' +
+    '<span>'+esc(series.length ? series[series.length-1].label : '')+'</span></div>';
+}
+
+function anTable(cols, rows, empty){
+  if (!rows.length) return '<div class="kempty">'+esc(empty || 'Данных за период нет')+'</div>';
+  return '<div class="tbl-wrap"><table class="tbl tbl-sm"><thead><tr>' +
+    cols.map(c => '<th'+(c.num ? ' class="num"' : '')+'>'+esc(c.t)+'</th>').join('') +
+    '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + cols.map(c => '<td'+(c.num ? ' class="num"' : '')+'>'+c.f(r)+'</td>').join('') + '</tr>').join('') +
+    '</tbody></table></div>';
+}
+
+function shareHTML(v, mx, warn){
+  const pct = mx ? Math.max(2, Math.round(100 * v / mx)) : 0;
+  return '<span class="share'+(warn ? ' warn' : '')+'"><i style="width:'+pct+'%"></i></span>';
+}
+
+function anDetailData(){
+  const key = (S.anKind === 'ga4' ? 'ga4' : 'litellm') + ':' + (S.anDays || 7);
+  return (window.AN_DETAIL || {})[key] || null;
+}
+
+function anHead(title, sub){
+  return '<div class="head-row"><div>' +
+      '<button class="btn btn-ghost btn-sm an-back" data-go="analytics" style="margin-bottom:8px">'+ico('back',14,2)+'Аналитика</button>' +
+      '<h2>'+esc(title)+'</h2><div class="hint">'+sub+'</div></div></div>';
+}
+
+function viewAnDetail(){
+  const d = anDetailData();
+  const days = S.anDays || 7;
+  if (!d) return anHead(S.anKind === 'ga4' ? 'GA4 — по сайтам' : 'Расход на модели — LiteLLM', 'Загружаю…') ;
+  if (d.error) return '<div class="view-pad scroll">' +
+    anHead(S.anKind === 'ga4' ? 'GA4 — по сайтам' : 'Расход на модели — LiteLLM',
+      'Источник недоступен: ' + esc(d.error)) + '</div>';
+  return '<div class="view-pad scroll">' + (S.anKind === 'ga4' ? ga4DetailHTML(d, days) : llmDetailHTML(d, days)) + '</div>';
+}
+
+function llmDetailHTML(d, days){
+  const maxAgent = Math.max.apply(null, d.by_agent.map(a => a.spend).concat([0]));
+  const maxModel = Math.max.apply(null, d.by_model.map(a => a.spend).concat([0]));
+  const when = iso => new Date(iso).toLocaleString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+  const warnN = d.budgets.filter(b => b.warn).length;
+  return anHead('Расход на модели — LiteLLM',
+      'Строки SpendLogs шлюза за ' + days + ' дн (UTC), кэш 10 минут. ' + esc(d.note)) +
+    '<div class="an-kpis">' +
+      '<div class="sheet an-kpi"><div class="k">Расход за период</div><div class="v num">'+money(d.total)+'</div></div>' +
+      '<div class="sheet an-kpi"><div class="k">Вызовов</div><div class="v num">'+nfmt(d.calls)+'</div></div>' +
+      '<div class="sheet an-kpi"><div class="k">Бюджеты &lt; 20 %</div><div class="v num">'+warnN+
+        (warnN ? '<small>ключ' + (warnN > 1 ? 'а' : '') + ' на исходе</small>' : '<small>всё в норме</small>')+'</div></div>' +
+    '</div>' +
+    '<div class="sheet an-sec"><h3>По дням <span class="hint-lt">$ за день</span></h3>' +
+      barsHTML(d.daily.map(x => ({ label: anShort(x.date), v: x.spend })), v => money(v)) + '</div>' +
+    '<div class="an-grid">' +
+      '<div class="sheet an-sec"><h3>По агентам</h3>' +
+        anTable([
+          { t:'Агент', f:r => esc(r.agent) + (r.id !== r.agent ? ' <span class="hint-lt num">' + esc(r.id) + '</span>' : '') },
+          { t:'Расход', num:true, f:r => '<b class="num">' + money(r.spend) + '</b>' },
+          { t:'Вызовов', num:true, f:r => nfmt(r.calls) },
+          { t:'Токенов', num:true, f:r => nfmt(r.tokens) },
+          { t:'', f:r => shareHTML(r.spend, maxAgent) }
+        ], d.by_agent) + '</div>' +
+      '<div class="sheet an-sec"><h3>По моделям</h3>' +
+        anTable([
+          { t:'Модель', f:r => '<span class="num">' + esc(r.model) + '</span>' + (r.resolves_to ? '<div class="hint-lt num">= ' + esc(r.resolves_to) + '</div>' : '') },
+          { t:'Расход', num:true, f:r => '<b class="num">' + money(r.spend) + '</b>' },
+          { t:'Вызовов', num:true, f:r => nfmt(r.calls) },
+          { t:'Токенов', num:true, f:r => nfmt(r.tokens) },
+          { t:'', f:r => shareHTML(r.spend, maxModel) }
+        ], d.by_model) + '</div>' +
+    '</div>' +
+    '<div class="sheet an-sec" style="margin-top:14px"><h3>Топ-20 дорогих вызовов</h3>' +
+      anTable([
+        { t:'Когда', f:r => '<span class="num">' + esc(when(r.time)) + '</span>' },
+        { t:'Агент', f:r => esc(r.agent) },
+        { t:'Модель', f:r => '<span class="num">' + esc(r.model) + '</span>' },
+        { t:'Вход', num:true, f:r => nfmt(r.prompt_tokens) },
+        { t:'Выход', num:true, f:r => nfmt(r.completion_tokens) },
+        { t:'Время', num:true, f:r => r.duration_ms != null ? (r.duration_ms/1000).toFixed(1).replace('.', ',') + ' с' : '—' },
+        { t:'$', num:true, f:r => '<b class="num">' + money(r.spend) + '</b>' }
+      ], d.top) + '</div>' +
+    '<div class="sheet an-sec"><h3>Бюджеты ключей <span class="hint-lt">лимит за 30 дней → израсходовано → остаток</span></h3>' +
+      anTable([
+        { t:'Ключ', f:r => '<span class="num">' + esc(r.alias) + '</span>' + (r.warn ? ' <span class="badge badge-amber"><i></i>остаток &lt; 20 %</span>' : '') },
+        { t:'Лимит', num:true, f:r => r.max_budget != null ? money(r.max_budget) : '—' },
+        { t:'Израсходовано', num:true, f:r => money(r.spend) },
+        { t:'Остаток', num:true, f:r => r.left != null ? '<b class="num">' + money(r.left) + '</b>' : '—' },
+        { t:'', f:r => r.max_budget ? shareHTML(r.spend, r.max_budget, r.warn) : '' },
+        { t:'Сброс', f:r => r.reset_at ? '<span class="num">' + esc(String(r.reset_at).slice(0, 10)) + '</span>' : '—' }
+      ], d.budgets) + '</div>';
+}
+
+function ga4DetailHTML(d, days){
+  const props = d.properties.map(p => {
+    if (p.error) return '<div class="sheet an-sec an-prop"><div class="an-prop-head"><h3>'+esc(p.name)+'</h3></div>' +
+      '<div class="hint-lt">Источник недоступен: '+esc(p.error)+'</div></div>';
+    const leads = p.events.filter(e => e.lead);
+    return '<div class="sheet an-sec an-prop">' +
+      '<div class="an-prop-head"><h3>'+esc(p.name)+'</h3>' +
+        '<span class="num">'+nfmt(p.users)+' '+plural(p.users,'пользователь','пользователя','пользователей')+
+        ' · '+nfmt(p.sessions)+' '+plural(p.sessions,'сессия','сессии','сессий')+'</span>' +
+        (leads.length ? '<span class="badge badge-gold"><i></i>заявок: '+leads.reduce((s,e)=>s+e.count,0)+'</span>' : '') +
+      '</div>' +
+      barsHTML(p.daily.map(x => ({ label: anShort(x.date), v: x.users })), v => nfmt(v) + ' польз.') +
+      '<div class="an-grid" style="margin-top:12px">' +
+        '<div><div class="mail-pane-head">Топ-10 страниц</div>' +
+          anTable([{ t:'Страница', f:r => '<span class="num">'+esc(r.path)+'</span>' },
+                   { t:'Просмотров', num:true, f:r => nfmt(r.views) }, { t:'Польз.', num:true, f:r => nfmt(r.users) }], p.pages) + '</div>' +
+        '<div><div class="mail-pane-head">Каналы</div>' +
+          anTable([{ t:'Канал', f:r => esc(r.channel) }, { t:'Сессий', num:true, f:r => nfmt(r.sessions) }], p.channels) +
+          '<div class="mail-pane-head" style="margin-top:10px">Источники</div>' +
+          anTable([{ t:'Источник', f:r => esc(r.source) }, { t:'Сессий', num:true, f:r => nfmt(r.sessions) }], p.sources) + '</div>' +
+        '<div><div class="mail-pane-head">Страны</div>' +
+          anTable([{ t:'Страна', f:r => esc(r.country) }, { t:'Польз.', num:true, f:r => nfmt(r.users) }], p.countries) + '</div>' +
+        '<div><div class="mail-pane-head">События</div>' +
+          anTable([{ t:'Событие', f:r => (r.lead ? '<span class="an-lead">' : '<span class="num">') + esc(r.name) + '</span>' + (r.lead ? ' <span class="badge badge-gold"><i></i>заявка</span>' : '') },
+                   { t:'Раз', num:true, f:r => nfmt(r.count) }], p.events) + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  return anHead('GA4 — по сайтам', 'Данные Google Analytics за ' + days + ' дн, кэш 10 минут. ' + esc(d.note)) + props;
+}
+
+function viewAnalytics(){
+  const ms = (S.metrics || []).filter(m => m.on !== false);
+  if (!ms.length) return emptyHTML('analytics', 'Аналитика загружается…');
+  const tiles = ms.map((m, i) => m.error
+    ? '<article class="card tile" style="animation-delay:'+(i*24)+'ms">' +
+        '<div class="tile-top"><span class="tile-src">'+ico(SRC_ICO[m.src]||'globe',15,1.8)+'</span>' +
+        '<h3>'+esc(m.title)+'</h3></div>' +
+        '<div class="hint-lt" style="margin-top:10px;line-height:1.5">Источник недоступен: '+esc(m.error)+'</div>' +
+      '</article>'
+    : tileHTML(m, i)).join('');
+  return '<div class="view-pad scroll">' +
+    '<div class="head-row"><div><h2>Аналитика</h2>' +
+      '<div class="hint">Живые источники: расход на модели из LiteLLM и посещаемость GA4. Обновление раз в 10 минут.<br>' +
+      'Расход Арчи (Оркестратора) сюда НЕ входит: он работает по подписке Claude Code, мимо LiteLLM — недостающих денег тут нет.</div></div></div>' +
+    '<div class="grid grid-2" style="max-width:1020px">'+tiles+'</div></div>';
+}
+
+function widgetsPopHTML(){
+  return '<div class="pop-head">Виджеты на экране</div>' +
+    S.metrics.map(m =>
+      '<button class="pop-item" data-toggle="'+m.id+'" role="menuitemcheckbox" aria-checked="'+(!!m.on)+'">' +
+        '<span style="color:'+(m.on ? 'var(--gold)' : 'var(--ink-3)')+'">'+ico(m.on ? 'eye' : 'eyeOff',15)+'</span>' +
+        '<span style="font-size:12.5px">'+esc(m.title)+'</span>' +
+        '<span class="tick">'+ico('check',15,2.2)+'</span>' +
+      '</button>').join('') +
+    '<div class="pop-sep"></div>' +
+    '<button class="pop-item" data-toggle="__all"><span style="color:var(--ink-3)">'+ico('grid',15)+'</span>' +
+      '<span style="font-size:12.5px">Показать все</span></button>';
+}
+
+/* Наведение по графику: точка и подсказка считаются от ширины блока,
+   а не от координат SVG — SVG растянут по ширине и его X не совпадает с экранным. */
+function sparksMounted(){
+  $$('.spark').forEach(sp => {
+    const id  = sp.getAttribute('data-spark');
+    const m   = byId(S.metrics, id);
+    const hit = $('.spark-hit', sp), dot = $('.spark-dot', sp), gl = $('.spark-gl', sp), tip = $('.tip', sp);
+    const pts = sparkGeom(m.series);
+    hit.addEventListener('pointermove', e => {
+      const r = sp.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const i = Math.round(rel * (m.series.length - 1));
+      const x = ((pts[i].x - SPK_PAD) / (SPK_W - SPK_PAD * 2)) * (r.width - 12) + 6;
+      const y = (pts[i].y / SPK_H) * r.height;
+      sp.setAttribute('data-hover','1');
+      dot.style.left = x + 'px'; dot.style.top = y + 'px';
+      gl.style.left = x + 'px';
+      tip.style.left = Math.max(46, Math.min(r.width - 46, x)) + 'px';
+      tip.style.top = Math.max(0, y - 8) + 'px';
+      tip.innerHTML = '<b>' + nfmt(m.series[i], m.dec || 0) + (m.unit ? ' ' + m.unit : '') + '</b> · ' +
+        (i === m.series.length - 1 ? 'сегодня' : (m.series.length - 1 - i) + ' ' + plural(m.series.length-1-i,'шаг','шага','шагов') + ' назад');
+      tip.setAttribute('data-on','1');
+    });
+    hit.addEventListener('pointerleave', () => {
+      sp.removeAttribute('data-hover');
+      tip.removeAttribute('data-on');
+    });
+  });
+}
+
+/* ============================================================
+   МОДУЛЬ 6 — Утверждение материалов
+   Узкое место всей системы: действие должно стоить один клик.
+   ============================================================ */
+const APPR_ICO = { topic:'bulb', article:'doc', image:'image', frame:'video' };
+const APPR_TNAME = { topic:'Тема', article:'Текст', image:'Изображение', frame:'Кадры' };
+
+/* Превью-иллюстрации рисуем сами: никаких растровых файлов в прототипе. */
+function figureSVG(kind){
+  const W = 560, H = 96;
+  const head = '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+  if (kind === 'cover-a')
+    return head +
+      '<rect width="'+W+'" height="'+H+'" style="fill:var(--gold)" opacity=".16"/>' +
+      '<circle cx="452" cy="48" r="34" style="fill:var(--gold)" opacity=".55"/>' +
+      '<circle cx="452" cy="48" r="16" style="fill:var(--sheet)" opacity=".75"/>' +
+      '<rect x="34" y="30" width="220" height="11" rx="5.5" style="fill:var(--ink)" opacity=".55"/>' +
+      '<rect x="34" y="50" width="160" height="11" rx="5.5" style="fill:var(--ink)" opacity=".30"/>' +
+      '<rect x="34" y="70" width="72" height="8" rx="4" style="fill:var(--gold)" opacity=".8"/></svg>';
+  if (kind === 'cover-b')
+    return head +
+      '<rect width="'+W+'" height="'+H+'" style="fill:var(--ink)" opacity=".05"/>' +
+      '<rect x="120" y="26" width="120" height="44" rx="10" style="fill:none;stroke:var(--ink)" stroke-width="2" opacity=".45"/>' +
+      '<rect x="320" y="26" width="120" height="44" rx="10" style="fill:var(--gold)" opacity=".45"/>' +
+      '<path d="M252 48h56" style="stroke:var(--ink)" stroke-width="2" opacity=".4"/>' +
+      '<path d="M300 41l8 7-8 7" style="fill:none;stroke:var(--ink)" stroke-width="2" opacity=".4"/></svg>';
+  if (kind === 'cover-c')
+    return head +
+      '<rect width="'+W+'" height="'+H+'" style="fill:var(--ink)" opacity=".04"/>' +
+      '<circle cx="280" cy="40" r="22" style="fill:var(--ink)" opacity=".22"/>' +
+      '<path d="M244 96a36 30 0 0 1 72 0z" style="fill:var(--ink)" opacity=".22"/>' +
+      '<rect x="40" y="42" width="150" height="9" rx="4.5" style="fill:var(--ink)" opacity=".16"/>' +
+      '<rect x="370" y="42" width="150" height="9" rx="4.5" style="fill:var(--ink)" opacity=".16"/></svg>';
+  /* раскадровка */
+  let f = head + '<rect width="'+W+'" height="'+H+'" style="fill:var(--ink)" opacity=".04"/>';
+  for (let i = 0; i < 6; i++){
+    const x = 14 + i * 91;
+    f += '<rect x="'+x+'" y="18" width="79" height="60" rx="8" style="fill:var(--gold)" opacity="'+(0.34 - i*0.04).toFixed(2)+'"/>';
+    f += '<rect x="'+(x+10)+'" y="62" width="'+(30 + i*4)+'" height="6" rx="3" style="fill:var(--ink)" opacity=".22"/>';
+  }
+  return f + '</svg>';
+}
+
+/* Фильтры экрана: тип и агент — общие; таб делит очередь и решённые;
+   период считается по дате решения (у не решённых — по дате карточки) и
+   действует только на решённые: карточка из очереди не должна пропадать
+   из-за того, что она старая. */
+const APPR_PERIODS = [['today','Сегодня'],['7','7 дней'],['15','15 дней'],['30','30 дней'],['all','Всё время']];
+function apprPeriodFrom(){
+  const p = S.apprPeriod;
+  if (p === 'all') return 0;
+  if (p === 'today'){ const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+  return Date.now() - (+p) * 86400e3;
+}
+function apprInPeriod(a){
+  if (a.status === 'pending') return true;
+  const from = apprPeriodFrom();
+  return !from || ((a.decided_ts || a.created_ts || 0) >= from);
+}
+function apprBase(){
+  return S.approvals.filter(a =>
+    (S.apprType  === 'all' || a.type  === S.apprType) &&
+    (S.apprAgent === 'all' || a.agent === S.apprAgent) &&
+    apprInPeriod(a));
+}
+function apprFiltered(){
+  const base = apprBase();
+  if (S.apprView === 'kanban') return base;
+  return base.filter(a => S.apprTab === 'pending' ? a.status === 'pending' : a.status !== 'pending');
+}
+
+function apprBar(){
+  const all = S.approvals;
+  const cnt = (fn) => all.filter(fn).length;
+  const typeChips = '<button class="chip" data-atype="all" aria-pressed="'+(S.apprType==='all')+'">Все типы' +
+      '<span class="cnt num">'+all.length+'</span></button>' +
+    APPR_TYPES.map(t => '<button class="chip" data-atype="'+t.id+'" aria-pressed="'+(S.apprType===t.id)+'">' +
+      ico(t.ico,14,1.8)+t.name+'<span class="cnt num">'+cnt(a => a.type===t.id)+'</span></button>').join('');
+  const agentChips = '<button class="chip" data-aagent="all" aria-pressed="'+(S.apprAgent==='all')+'">Все агенты</button>' +
+    AGENTS.map(ag => {
+      const n = cnt(a => a.agent === ag.id);
+      return n ? '<button class="chip" data-aagent="'+esc(ag.id)+'" aria-pressed="'+(S.apprAgent===ag.id)+'">' +
+        esc(ag.title)+'<span class="cnt num">'+n+'</span></button>' : '';
+    }).join('');
+  const base = apprBase();
+  const nPending = base.filter(a => a.status === 'pending').length;
+  const nDone = base.filter(a => a.status !== 'pending').length;
+  const tabs = '<span class="seg" role="tablist" aria-label="Очередь или решённые">' +
+      '<button role="tab" data-atab="pending" aria-pressed="'+(S.apprTab==='pending')+'">'+ico('clock',14,1.9)+'На утверждение<span class="cnt num">'+nPending+'</span></button>' +
+      '<button role="tab" data-atab="done" aria-pressed="'+(S.apprTab==='done')+'" title="Утверждено, на доработку, отклонено">'+ico('check',14,2)+'Решённые<span class="cnt num">'+nDone+'</span></button>' +
+    '</span>';
+  const period = (S.apprTab === 'done' || S.apprView === 'kanban')
+    ? '<span style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+        '<span class="hint">Решения за</span>' +
+        '<span class="seg" role="group" aria-label="Период">' +
+          APPR_PERIODS.map(x => '<button data-aperiod="'+x[0]+'" aria-pressed="'+(S.apprPeriod===x[0])+'">'+x[1]+'</button>').join('') +
+        '</span></span>'
+    : '';
+  return '<div class="appr-bar appr-tabs">'+tabs+period+'</div>' +
+         '<div class="appr-bar">'+typeChips+'</div>' +
+         '<div class="appr-bar" style="margin-top:-6px">'+agentChips+
+           '<span style="margin-left:auto;display:flex;align-items:center;gap:8px">' +
+             '<span class="hint">Группировать</span>' +
+             '<span class="seg"><button data-agroup="none" aria-pressed="'+(S.apprGroup==='none')+'">Без</button>' +
+             '<button data-agroup="type" aria-pressed="'+(S.apprGroup==='type')+'">По типу</button>' +
+             '<button data-agroup="agent" aria-pressed="'+(S.apprGroup==='agent')+'">По агенту</button></span>' +
+           '</span>' +
+         '</div>';
+}
+
+function apprFileHTML(f){
+  if (!f) return '';
+  const i = f.category === 'img' ? 'image' : f.category === 'vid' ? 'video'
+          : f.category === 'aud' ? 'audio' : 'doc';
+  if (f.deleted)
+    return '<span class="msg-file msg-file-gone">'+ico(i,18)+
+      '<span><b>'+esc(f.title)+'</b><span class="num">удалён из библиотеки</span></span></span>';
+  if (f.category === 'img')
+    return '<a class="appr-thumb" href="'+esc(f.url)+'" target="_blank" rel="noopener">' +
+      '<img src="'+esc(f.url)+'" alt="'+esc(f.title)+'" loading="lazy"></a>';
+  return '<a class="msg-file" href="'+esc(f.url)+'" download>'+ico(i,18)+
+    '<span><b>'+esc(f.title)+'</b><span class="num">'+esc(f.size||'')+'</span></span></a>';
+}
+
+function apprCardHTML(a){
+  const st = byId(APPR_ST, a.status);
+  const sp = SPEAK[a.agent] || { name: a.agent };
+  const done = a.status !== 'pending';
+  const doneCls = a.status === 'approved' ? 'ok' : a.status === 'rejected' ? 'no' : 'rev';
+  const doneIco = a.status === 'approved' ? 'check' : a.status === 'rejected' ? 'x' : 'rotate';
+  return '<article class="card appr" data-appr="'+a.id+'">' +
+      '<span class="appr-ico">'+ico(APPR_ICO[a.type],17)+'</span>' +
+      '<div class="appr-b">' +
+        '<div class="appr-meta">' +
+          '<span class="badge badge-mute">'+APPR_TNAME[a.type]+'</span>' +
+          '<span class="badge '+st.cls+'"><i></i>'+st.name+'</span>' +
+          (a.urgent && !done ? '<span class="badge badge-coral">'+ico('clock',12,2)+'ждёт больше суток</span>' : '') +
+          '<span class="who">'+esc(sp.name)+' · '+(a.project_name ? esc(a.project_name) : 'без проекта')+' · '+esc(a.when||'')+
+            (done && a.decided_when ? ' · решено '+esc(a.decided_when) : '')+'</span>' +
+        '</div>' +
+        '<h3>'+esc(a.title)+'</h3>' +
+        (a.preview ? '<p class="prev">'+esc(a.preview)+'</p>' : '') +
+        (a.file ? '<div style="margin-top:9px">'+apprFileHTML(a.file)+'</div>' : '') +
+        (done
+          ? '<div class="appr-done '+doneCls+'">'+ico(doneIco,16,2)+
+              '<span>'+esc(a.resolution || st.name)+'</span>' +
+              '<button class="undo" data-undo="'+a.id+'">вернуть в очередь</button></div>'
+          : '<div class="appr-acts">' +
+              '<button class="btn btn-sm btn-primary" data-do="approve" data-id="'+a.id+'">'+ico('check',14,2.2)+'Утвердить</button>' +
+              '<button class="btn btn-sm btn-amber"   data-do="revision" data-id="'+a.id+'">'+ico('rotate',14,2)+'На доработку</button>' +
+              '<button class="btn btn-sm btn-coral"   data-do="reject"  data-id="'+a.id+'">'+ico('x',14,2.2)+'Отклонить</button>' +
+              '<button class="btn btn-sm btn-lt sp"   data-cmt="'+a.id+'">'+ico('chat',14,1.8)+'Комментарий</button>' +
+            '</div>') +
+        '<div class="cmt" data-cmtbox="'+a.id+'" data-open="'+(S.openCmt[a.id]?1:0)+'"><div>' +
+          '<textarea rows="2" data-cmtinput="'+a.id+'" aria-label="Комментарий к карточке" placeholder="Что поправить? Комментарий сохранится у карточки."></textarea>' +
+          '<div style="display:flex;gap:7px;margin-top:7px">' +
+            '<button class="btn btn-sm btn-lt" data-cmtsend="'+a.id+'">Отправить комментарий</button>' +
+            '<button class="btn btn-sm btn-lt" data-cmt="'+a.id+'">Свернуть</button>' +
+          '</div>' +
+        '</div></div>' +
+        (a.comments && a.comments.length
+          ? '<div class="cmt-list">'+a.comments.map(c =>
+              '<div class="cmt-item"><b>'+esc(c.who)+':</b> '+esc(c.text)+'</div>').join('')+'</div>'
+          : '') +
+      '</div>' +
+    '</article>';
+}
+
+function apprGroups(list){
+  if (S.apprGroup === 'type')
+    return APPR_TYPES.map(t => ({ name: t.name, items: list.filter(a => a.type === t.id) }))
+      .filter(g => g.items.length);
+  if (S.apprGroup === 'agent')
+    return AGENTS.map(ag => ({ name: ag.title, items: list.filter(a => a.agent === ag.id) }))
+      .filter(g => g.items.length);
+  return [{ name: null, items: list }];
+}
+
+function viewApprovals(){
+  if (!S.approvals.length)
+    return emptyHTML('check', 'Пока нечего утверждать. Файл, который агент принесёт в ветке, сам встанет сюда карточкой.');
+  const list = apprFiltered();
+  let body;
+  if (S.apprView === 'kanban'){
+    body = '<div class="kanban">' + APPR_ST.map(st => {
+      const items = list.filter(a => a.status === st.id);
+      return '<div class="kan-col">' +
+        '<div class="kan-head"><span class="badge '+st.cls+'"><i></i>'+st.name+'</span>' +
+          '<span class="num">'+items.length+'</span></div>' +
+        (items.length ? items.map(a =>
+          '<button class="sheet kan-card" data-appr-open="'+a.id+'">' +
+            '<span class="badge badge-mute">'+APPR_TNAME[a.type]+'</span>' +
+            '<b>'+esc(a.title)+'</b>' +
+            '<span>'+esc((SPEAK[a.agent]||{name:a.agent}).name)+' · '+esc(a.when||'')+'</span>' +
+          '</button>').join('') : '<div class="kempty">Пусто</div>') +
+      '</div>';
+    }).join('') + '</div>';
+  } else {
+    body = list.length
+      ? apprGroups(list).map(g =>
+          (g.name ? '<div class="sec-title" style="margin:16px 0 10px;color:var(--muted)">'+esc(g.name)+'</div>' : '') +
+          '<div class="appr-feed">'+g.items.map(apprCardHTML).join('')+'</div>').join('')
+      : '<div class="kempty">' + (S.apprTab === 'pending'
+          ? 'В очереди пусто — всё, что принесли агенты, уже решено.'
+          : (S.apprPeriod === 'all' ? 'Решений ещё не было.' : 'За выбранный период решений нет — расширь период.')) + '</div>';
+  }
+  return '<div class="view-pad scroll">' +
+    '<div class="head-row"><div><h2>Утверждение материалов</h2>' +
+      '<div class="hint">Файл от агента сам встаёт в очередь; решение и комментарии сохраняются у карточки.</div></div></div>' +
+    apprBar() + body + '</div>';
+}
+
+const DONE_TEXT = {
+  approve:{ st:'approved', res:'Утверждено — ушло в работу', toast:'Утверждено', kind:'ok' },
+  reject: { st:'rejected', res:'Отклонено', toast:'Отклонено', kind:'no' },
+  revision:{ st:'revision', res:'Возвращено на доработку', toast:'Отправлено на доработку', kind:'rev' }
+};
+function doApproval(id, act){
+  const a = byId(S.approvals, id);
+  if (!a) return;
+  const d = DONE_TEXT[act];
+  const box = $('[data-cmtinput="'+id+'"]');
+  const txt = box ? box.value.trim() : '';
+  if (txt){
+    a.comments = a.comments || [];
+    a.comments.push({ who:'Владелец', text:txt });
+  }
+  a.status = d.st;
+  a.resolution = d.res + (txt ? ' · с комментарием' : '');
+  delete S.openCmt[id];
+  render();
+  toast(d.toast + ': ' + a.title.slice(0, 46) + (a.title.length > 46 ? '…' : ''), d.kind);
+}
+function undoApproval(id){
+  const a = byId(S.approvals, id);
+  if (!a) return;
+  a.status = 'pending';
+  delete a.resolution;
+  render();
+  toast('Вернул в очередь');
+}
+function addComment(id){
+  const box = $('[data-cmtinput="'+id+'"]');
+  const txt = box ? box.value.trim() : '';
+  if (!txt){ if (box) box.focus(); return; }
+  const a = byId(S.approvals, id);
+  a.comments = a.comments || [];
+  a.comments.push({ who:'Владелец', text:txt });
+  delete S.openCmt[id];
+  render();
+  toast('Комментарий отправлен агенту');
+}
+
+/* ============================================================
+   МОДУЛЬ 7 — Календарь и карта целей
+   ============================================================ */
+function nodeTitle(nid){
+  if (!nid || !GOALS || !GOALS.nodes) return '';
+  const n = GOALS.nodes[nid];
+  return n ? (n.title || nid) : nid;
+}
+function branchOf(nid){
+  if (!nid || !GOALS || !GOALS.nodes) return { title:'' };
+  const n = GOALS.nodes[nid];
+  if (!n) return { title:'' };
+  const l = (GOALS.layers || {})[n.layer] || {};
+  return { id:n.layer, title:l.title || n.layer || '' };
+}
+function eventsForNode(nid){ return DATA.events.filter(e => e.node === nid); }
+
+/* Сетку недели и дня рисует FullCalendar (vendor/fullcalendar) — живой слой
+   монтирует его в #fcHost и наполняет из calendar/ через API. Боковую панель
+   (#calSide) он же заполняет настоящими данными дня и недели. */
+function viewCalendar(){
+  return '<div class="view-pad scroll" style="min-height:0">' +
+    '<div class="head-row"><div><h2>Календарь</h2>' +
+      '<div class="hint">Источник — calendar/ в git: день и неделя, чек-бокс на задаче и перенос сразу уходят коммитом.</div></div>' +
+    '</div>' +
+    '<div class="cal">' +
+      '<div class="sheet cal-main cal-fc"><div id="fcHost"></div></div>' +
+      '<aside class="sheet cal-side" id="calSide">' +
+        '<div class="kempty">Календарь загружается…</div>' +
+      '</aside>' +
+    '</div></div>';
+}
+
+/* ---- карта целей: настоящая ментальная карта из goals.yml (пункт 6, 28.08).
+   Свёрнуто — глобальные блоки (слои); клик разворачивает ветку до узлов,
+   дальше — до вех и задач календаря узла. Клик по задаче ведёт в календарь.
+   Рисуем сами (SVG-связи + абсолютные узлы) — как и графики, без библиотек. ---- */
+
+const MM_COL_X = [16, 236, 486, 756];        /* колонки: цели, слой, узел, лист */
+const MM_COL_W = [190, 220, 240, 300];
+const MM_ROW   = { root: 84, layer: 62, node: 62, leaf: 58 };
+const MM_GAP = 8, MM_PAD = 14;
+
+/* Видимое дерево: слои всегда; узлы — если слой раскрыт; листья — если узел */
+function mmTree(){
+  const layers = GOALS.layers || {}, nodes = GOALS.nodes || {};
+  const ms = GOALS.milestones || [];
+  const tasksByNode = window.MAPTASKS || {};
+  return Object.keys(layers).map(lid => {
+    const kids = Object.keys(nodes)
+      .filter(nid => nodes[nid].layer === lid &&
+                     (!nodes[nid].status || nodes[nid].status === 'active'))
+      .map(nid => {
+        const leaves = ms.filter(m => m.node === nid)
+          .map(m => ({ kind:'ms', id:m.id, title:m.title, date:m.date, status:m.status }))
+          .concat((tasksByNode[nid] || []).map(t =>
+            ({ kind:'task', id:t.id, title:t.task, date:t.date, time:t.time, status:t.status })));
+        leaves.sort((a,b) => String(a.date).localeCompare(String(b.date)));
+        return { id:nid, title:nodes[nid].title || nid,
+                 outcome:String(nodes[nid].outcome || '').replace(/\s+/g,' '),
+                 open:!!S.mapOpen[nid], leaves:leaves };
+      });
+    return { id:lid, title:(layers[lid] || {}).title || lid,
+             open:!!S.mapOpen[lid], kids:kids };
+  });
+}
+
+/* Раскладка: высота элемента = максимум из своей и суммы видимых детей */
+function mmLayout(tree){
+  const items = [];   /* {kind,id,x,y,w,h,parent} — parent для связи */
+  let y = MM_PAD;
+  const hLeaf = () => MM_ROW.leaf + MM_GAP;
+  tree.forEach(L => {
+    let hL = MM_ROW.layer + MM_GAP;
+    if (L.open && L.kids.length){
+      hL = 0;
+      L.kids.forEach(n => {
+        let hN = MM_ROW.node + MM_GAP;
+        if (n.open) hN = Math.max(hN, (n.leaves.length || 1) * hLeaf());
+        hN > 0 && (hL += hN);
+      });
+      hL = Math.max(hL, MM_ROW.layer + MM_GAP);
+    }
+    let yN = y;
+    if (L.open) L.kids.forEach(n => {
+      let hN = MM_ROW.node + MM_GAP;
+      if (n.open) hN = Math.max(hN, (n.leaves.length || 1) * hLeaf());
+      if (n.open){
+        let yLf = yN + (hN - (n.leaves.length || 1) * hLeaf()) / 2;
+        (n.leaves.length ? n.leaves : [{ kind:'empty', id:n.id + '-empty' }]).forEach(lf => {
+          items.push({ kind:lf.kind, data:lf, id:lf.id, parent:'n-' + n.id,
+                       x:MM_COL_X[3], y:yLf, w:MM_COL_W[3], h:MM_ROW.leaf });
+          yLf += hLeaf();
+        });
+      }
+      items.push({ kind:'node', data:n, id:'n-' + n.id, parent:'l-' + L.id,
+                   x:MM_COL_X[2], y:yN + (hN - MM_GAP - MM_ROW.node) / 2,
+                   w:MM_COL_W[2], h:MM_ROW.node });
+      yN += hN;
+    });
+    items.push({ kind:'layer', data:L, id:'l-' + L.id, parent:'root',
+                 x:MM_COL_X[1], y:y + (hL - MM_GAP - MM_ROW.layer) / 2,
+                 w:MM_COL_W[1], h:MM_ROW.layer });
+    y += hL;
+  });
+  const H = Math.max(y + MM_PAD, MM_PAD * 2 + MM_ROW.root);
+  items.push({ kind:'root', id:'root', parent:null,
+               x:MM_COL_X[0], y:H / 2 - MM_ROW.root / 2,
+               w:MM_COL_W[0], h:MM_ROW.root });
+  return { items:items, W:MM_COL_X[3] + MM_COL_W[3] + MM_PAD, H:H };
+}
+
+function mmLinkPath(a, b){
+  const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
+  const mx = (x1 + x2) / 2;
+  return 'M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2;
+}
+
+const MS_ST = { done:'сделано', planned:'в плане', in_progress:'в работе' };
+
+function mmItemHTML(it){
+  const pos = 'style="transform:translate(' + it.x + 'px,' + it.y + 'px);' +
+              'width:' + it.w + 'px;min-height:' + it.h + 'px"';
+  if (it.kind === 'root'){
+    const gs = Object.keys(GOALS.goals || {}).map(gid => {
+      const g = GOALS.goals[gid];
+      return '<span>' + esc(gid) + ' · ' + esc(g.title || '') + '</span>';
+    }).join('');
+    return '<div class="mm-it mm-root" ' + pos + '><b>Цели</b>' + gs + '</div>';
+  }
+  if (it.kind === 'layer'){
+    const d = it.data;
+    return '<button class="mm-it mm-layer" data-mml="' + esc(d.id) + '" ' +
+        'aria-expanded="' + d.open + '" ' + pos + '>' +
+      ico(d.open ? 'down' : 'right', 14, 2.2) +
+      '<span class="mm-txt"><b>' + esc(d.title) + '</b>' +
+      '<span>' + d.kids.length + ' ' + plural(d.kids.length,'узел','узла','узлов') + '</span></span>' +
+    '</button>';
+  }
+  if (it.kind === 'node'){
+    const d = it.data;
+    const n = d.leaves.length;
+    return '<button class="mm-it mm-node' + (S.hitNodes[d.id] ? ' mm-hit' : '') + '" ' +
+        'data-mmn="' + esc(d.id) + '" aria-expanded="' + d.open + '" ' + pos + '>' +
+      ico(d.open ? 'down' : 'right', 14, 2.2) +
+      '<span class="mm-txt"><b>' + esc(d.title) + '</b>' +
+      '<span>' + (n ? n + ' ' + plural(n,'пункт','пункта','пунктов')
+                    : esc(d.outcome).slice(0, 60)) + '</span></span>' +
+    '</button>';
+  }
+  if (it.kind === 'empty')
+    return '<div class="mm-it mm-leaf mm-empty" ' + pos + '>Вех и задач на неделе нет</div>';
+  const d = it.data;
+  const done = d.status === 'done';
+  if (it.kind === 'ms')
+    return '<button class="mm-it mm-leaf' + (done ? ' mm-done' : '') + '" data-mmm="' + esc(d.date || '') + '" ' +
+        'title="Веха · открыть день в календаре" ' + pos + '>' +
+      '<span class="mm-ico">' + ico('target', 14, 1.9) + '</span>' +
+      '<span class="mm-txt"><b>' + esc(d.title) + '</b>' +
+      '<span class="num">' + esc(d.id) + ' · ' + esc(d.date || 'без даты') +
+        (MS_ST[d.status] ? ' · ' + MS_ST[d.status] : '') + '</span></span>' +
+    '</button>';
+  return '<button class="mm-it mm-leaf' + (done ? ' mm-done' : '') + '" data-mmt="' + esc(d.id) + '" ' +
+      'data-mmdate="' + esc(d.date || '') + '" title="Задача · открыть в календаре" ' + pos + '>' +
+    '<span class="mm-ico">' + ico('calendar', 14, 1.9) + '</span>' +
+    '<span class="mm-txt"><b>' + esc(d.title) + '</b>' +
+    '<span class="num">' + esc(d.date || '') + (d.time ? ' · ' + esc(d.time) : '') +
+      (done ? ' · сделано' : '') + '</span></span>' +
+  '</button>';
+}
+
+/* Что было видно в прошлый раз — новые ветки входят с анимацией появления */
+let MM_PREV = {};
+
+function mindmapHTML(){
+  const lay = mmLayout(mmTree());
+  const byId2 = {};
+  lay.items.forEach(it => { byId2[it.id] = it; });
+  const links = lay.items
+    .filter(it => it.parent && byId2[it.parent])
+    .map(it => '<path d="' + mmLinkPath(byId2[it.parent], it) + '"/>').join('');
+  const seen = {};
+  const nodes = lay.items.map(it => {
+    seen[it.id] = 1;
+    const html = mmItemHTML(it);
+    return MM_PREV[it.id] ? html : html.replace('class="mm-it', 'class="mm-it mm-in');
+  }).join('');
+  MM_PREV = seen;
+  return '<div class="mm-frame">' +
+    '<div class="sheet mm-wrap scroll">' +
+      '<div class="mm-canvas" data-w="' + lay.W + '" data-h="' + lay.H + '"' +
+        ' style="width:' + lay.W + 'px;height:' + lay.H + 'px">' +
+        '<svg class="mm-links" width="' + lay.W + '" height="' + lay.H + '" aria-hidden="true">' + links + '</svg>' +
+        nodes +
+      '</div>' +
+    '</div>' +
+    '<div class="mm-zoom">' +
+      '<button type="button" data-mmzoom="out" aria-label="Мельче">−</button>' +
+      '<button type="button" data-mmzoom="reset" title="Вернуть 100 %"><output>' +
+        Math.round(MM_K * 100) + ' %</output></button>' +
+      '<button type="button" data-mmzoom="in" aria-label="Крупнее">+</button>' +
+    '</div></div>';
+}
+
+/* ---- масштаб карты: ctrl + колесо, щипок, кнопки (конверт 09.09, §4) ----
+
+   Зум работает ТОЛЬКО внутри окна карты: слушатель висит на её контейнере, и при
+   ctrlKey вызывается preventDefault — без него Chrome на Windows зумит страницу
+   целиком, а это раздражает сильнее, чем отсутствие зума. Обычное колесо без ctrl
+   остаётся прокруткой, как было.
+
+   Масштабируем не размеры узлов, а холст: transform: scale от левого верхнего угла,
+   и одновременно растим его габариты, иначе прокручиваемая область осталась бы
+   прежней и правый край карты стал бы недостижим.
+
+   Точка под курсором остаётся на месте: на большой карте зум от центра бесполезен. */
+let MM_K = 1;
+const MM_MIN = 0.25, MM_MAX = 3;
+
+function mmApply(wrap, k, anchor){
+  const canvas = wrap.querySelector('.mm-canvas');
+  if (!canvas) return;
+  const W = +canvas.dataset.w, H = +canvas.dataset.h, was = MM_K;
+  MM_K = Math.max(MM_MIN, Math.min(MM_MAX, k));
+  canvas.style.transform = 'scale(' + MM_K + ')';
+  canvas.style.width  = (W * MM_K) + 'px';
+  canvas.style.height = (H * MM_K) + 'px';
+  if (anchor){
+    wrap.scrollLeft = (wrap.scrollLeft + anchor.x) / was * MM_K - anchor.x;
+    wrap.scrollTop  = (wrap.scrollTop  + anchor.y) / was * MM_K - anchor.y;
+  }
+  const out = wrap.parentNode.querySelector('.mm-zoom output');
+  if (out) out.textContent = Math.round(MM_K * 100) + ' %';
+}
+
+function mmZoomBtn(kind){
+  const wrap = document.querySelector('.mm-wrap');
+  if (!wrap) return;
+  const r = wrap.getBoundingClientRect();
+  const mid = { x: r.width / 2, y: r.height / 2 };
+  if (kind === 'reset') mmApply(wrap, 1, mid);
+  else mmApply(wrap, MM_K * (kind === 'in' ? 1.25 : 1 / 1.25), mid);
+}
+
+function mmMount(){
+  const wrap = document.querySelector('.mm-wrap');
+  if (!wrap || wrap.dataset.zoom === '1') return;
+  wrap.dataset.zoom = '1';
+  const at = e => { const r = wrap.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  if (MM_K !== 1) mmApply(wrap, MM_K, null);
+
+  wrap.addEventListener('wheel', e => {
+    if (!e.ctrlKey) return;                 /* без ctrl — обычная прокрутка */
+    e.preventDefault();
+    mmApply(wrap, MM_K * Math.exp(-e.deltaY * 0.0018), at(e));
+  }, { passive: false });
+
+  /* Панорамирование перетаскиванием: с зумом без него неудобно. Тащить можно и по
+     узлам — они кнопки и занимают почти весь холст. Отличаем перетаскивание от клика
+     порогом в 4 px и гасим клик, который браузер пошлёт после протяжки, иначе ветка
+     будет разворачиваться каждый раз, когда карту подвинули. */
+  let pan = null;
+  wrap.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.pointerType === 'touch') return;
+    if (e.target.closest('.mm-zoom')) return;
+    pan = { x: e.clientX, y: e.clientY, l: wrap.scrollLeft, t: wrap.scrollTop, moved: false, id: e.pointerId };
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!pan) return;
+    const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+    if (!pan.moved){
+      if (Math.hypot(dx, dy) < 4) return;
+      pan.moved = true;
+      wrap.classList.add('grabbing');
+      try { wrap.setPointerCapture(pan.id); } catch (err) { /* палец уже ушёл */ }
+    }
+    wrap.scrollLeft = pan.l - dx;
+    wrap.scrollTop  = pan.t - dy;
+  });
+  const drop = () => {
+    if (pan && pan.moved){
+      wrap.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); },
+        { capture: true, once: true });
+    }
+    pan = null;
+    wrap.classList.remove('grabbing');
+  };
+  wrap.addEventListener('pointerup', drop);
+  wrap.addEventListener('pointercancel', drop);
+
+  /* Щипок двумя пальцами. На тачпаде он приходит тем же wheel с ctrlKey и работает
+     веткой выше; на телефоне — отдельными касаниями, поэтому руками. */
+  let pinch = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  wrap.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2) return;
+    const r = wrap.getBoundingClientRect();
+    pinch = { d: dist(e.touches) || 1, k: MM_K,
+              a: { x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left,
+                   y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top } };
+  }, { passive: true });
+  wrap.addEventListener('touchmove', e => {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    mmApply(wrap, pinch.k * dist(e.touches) / pinch.d, pinch.a);
+  }, { passive: false });
+  const unpinch = () => { pinch = null; };
+  wrap.addEventListener('touchend', unpinch);
+  wrap.addEventListener('touchcancel', unpinch);
+}
+
+/* Состояние сворачивания живёт на устройстве (localStorage) — постановка 08.09:
+   по умолчанию раскрыты этапы до второго уровня (слои открыты, узлы закрыты). */
+const MAP_LS = 'maxsquad.map.open';
+let MAP_LOADED = false;
+function mapLoadState(){
+  if (MAP_LOADED || !GOALS || !GOALS.layers) return;
+  MAP_LOADED = true;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(MAP_LS) || 'null'); } catch (e) { saved = null; }
+  if (saved && saved.open){ S.mapOpen = saved.open; S.mapAccOpen = saved.acc || {}; return; }
+  Object.keys(GOALS.layers).forEach(lid => { S.mapOpen[lid] = true; });
+}
+function mapSaveState(){
+  try { localStorage.setItem(MAP_LS, JSON.stringify({ open:S.mapOpen, acc:S.mapAccOpen })); } catch (e) { /* приватный режим */ }
+}
+function mapSetAll(open){
+  Object.keys((GOALS && GOALS.layers) || {}).forEach(lid => { S.mapOpen[lid] = open; S.mapAccOpen[lid] = open; });
+  Object.keys((GOALS && GOALS.nodes) || {}).forEach(nid => { S.mapOpen[nid] = open; });
+  if (!open) S.hitNodes = {};
+  mapSaveState();
+}
+
+function viewMap(){
+  if (!GOALS || !GOALS.goals) return emptyHTML('mindmap', 'Карта целей загружается…');
+  mapLoadState();
+
+  const goalCards = Object.keys(GOALS.goals).map(gid => {
+    const g = GOALS.goals[gid];
+    return '<div class="sheet goal-card">' +
+      '<span class="badge badge-gold"><i></i>' + esc(gid) + '</span>' +
+      '<h3>' + esc(g.title || '') + '</h3>' +
+      '<div class="side-row"><span class="k">Срок</span>' +
+        '<span class="v num">' + esc(g.deadline || '—') + '</span></div>' +
+      (g.target ? '<div class="side-row"><span class="k">Цель</span>' +
+        '<span class="v num">' + nfmt(g.target,0) + ' $</span></div>' : '') +
+      (g.done_when ? '<div class="hint-lt" style="margin-top:8px">' +
+        esc(String(g.done_when).replace(/\s+/g,' ')) + '</div>' : '') +
+    '</div>';
+  }).join('');
+
+  /* Аккордеоны направлений — вспомогательный блок ПОД картой (постановка 28.08) */
+  const layers = GOALS.layers || {};
+  const nodes  = GOALS.nodes  || {};
+  const byLayer = {};
+  Object.keys(nodes).forEach(nid => {
+    const n = nodes[nid];
+    if (n.status && n.status !== 'active') return;
+    (byLayer[n.layer] = byLayer[n.layer] || []).push(Object.assign({ id:nid }, n));
+  });
+  const branches = Object.keys(byLayer).map(lid => {
+    const layer = layers[lid] || {};
+    const open = S.mapAccOpen[lid] === true;
+    const items = byLayer[lid].map(n =>
+      '<button class="map-node" data-node="' + esc(n.id) + '">' +
+        '<b>' + esc(n.title || n.id) + '</b>' +
+        '<span>' + esc(String(n.outcome || '').replace(/\s+/g,' ')) + '</span>' +
+      '</button>').join('');
+    return '<div class="sheet map-branch">' +
+      '<button class="map-branch-head" data-layer="' + esc(lid) + '" aria-expanded="' + open + '">' +
+        ico(open ? 'down' : 'right', 14, 2.2) +
+        '<b>' + esc(layer.title || lid) + '</b>' +
+        '<span class="num">' + byLayer[lid].length + '</span>' +
+      '</button>' +
+      (open ? '<div class="map-nodes">' + items + '</div>' : '') +
+    '</div>';
+  }).join('');
+
+  return '<div class="view-pad scroll">' +
+    '<div class="head-row"><div><h2>Карта целей</h2>' +
+      '<div class="hint">Источник — calendar/goals.yml, версия ' + esc(String(GOALS.updated||'')) +
+      '. Клик по стрелке или заголовку сворачивает и разворачивает ветку; вехи и задачи недели ведут в календарь. ' +
+      'Масштаб — ctrl и колесо мыши, щипок двумя пальцами или кнопки в углу карты; перетаскивание фона двигает карту.</div></div>' +
+      '<div class="right map-tools">' +
+        '<button class="btn btn-ghost btn-sm" data-mapall="close">'+ico('up',14,2)+'Свернуть всё</button>' +
+        '<button class="btn btn-ghost btn-sm" data-mapall="open">'+ico('down',14,2)+'Развернуть всё</button>' +
+      '</div></div>' +
+    mindmapHTML() +
+    '<div class="sec-title" style="margin:18px 0 10px;color:var(--ink-3)">Цели и направления списком</div>' +
+    '<div class="goal-row">' + goalCards + '</div>' +
+    '<div class="map-branches">' + branches + '</div>' +
+  '</div>';
+}
+
+/* ============================================================
+   МОДУЛЬ 8 — Почта: входящие и исходящие одного контура
+   ============================================================
+   Два столбца одного датасета. Слева письма, которые пришли на example.com
+   сами; справа — те, что уйдут только после нажатия владельца. Агент заводит
+   черновик и отправить его не может: это не договорённость интерфейса, а
+   устройство сервера (у маршрутов /agent/* перехода в отправку нет).
+
+   На узком экране столбцы не сжимаются в кашу, а переключаются лентой:
+   письмо — это текст, ему нужна ширина.
+
+   Данные приходят из живого слоя (live.js, window.MAIL). Пусто — значит пусто:
+   выдуманных писем здесь нет, как и на остальных экранах. */
+
+const MAIL_KINDS = [
+  { id:'lead',    name:'Заявка',  cls:'badge-gold'  },
+  { id:'client',  name:'Клиент',  cls:'badge-mint'  },
+  { id:'partner', name:'Партнёр', cls:'badge-mute'  },
+  { id:'service', name:'Сервис',  cls:'badge-mute'  },
+  { id:'spam',    name:'Спам',    cls:'badge-coral' }
+];
+const IN_ST = [
+  { id:'new',      name:'Новое',     cls:'badge-gold' },
+  { id:'read',     name:'Прочитано', cls:'badge-mute' },
+  { id:'routed',   name:'В работе',  cls:'badge-mint' },
+  { id:'archived', name:'В архиве',  cls:'badge-mute' }
+];
+const OUT_ST = [
+  { id:'draft',    name:'Черновик',     cls:'badge-gold'  },
+  { id:'approved', name:'Отправляется', cls:'badge-amber' },
+  { id:'sent',     name:'Отправлено',   cls:'badge-mint'  },
+  { id:'failed',   name:'Не ушло',      cls:'badge-coral' },
+  { id:'canceled', name:'Отменено',     cls:'badge-mute'  }
+];
+
+function mailData(){
+  return window.MAIL || { inbox:[], outbox:[], counts:{}, ocounts:{},
+                          daily:null, bounce:null, signature:null };
+}
+
+function mailInFiltered(){
+  const list = mailData().inbox || [];
+  return list.filter(m => {
+    /* Архив — отдельный вид, а не ещё один тип: спросили его — показываем только его,
+       не спросили — не мешаем убранные письма к живым. */
+    if (S.mailKind === 'archived') return m.status === 'archived';
+    if (m.status === 'archived') return false;
+    if (S.mailKind === 'none') return !m.kind;
+    if (S.mailKind !== 'all' && m.kind !== S.mailKind) return false;
+    return true;
+  });
+}
+
+function mailOutFiltered(){
+  const list = mailData().outbox || [];
+  return S.mailStatus === 'all' ? list : list.filter(m => m.status === S.mailStatus);
+}
+
+function mailChip(attr, id, name, n, on){
+  return '<button class="chip" data-'+attr+'="'+id+'" aria-pressed="'+(on?'true':'false')+'">' +
+    esc(name) + '<span class="cnt num">'+n+'</span></button>';
+}
+
+function mailInBar(){
+  const list = mailData().inbox || [];
+  const n = fn => list.filter(fn).length;
+  const live = fn => list.filter(m => m.status !== 'archived' && fn(m)).length;
+  return '<div class="mail-bar">' +
+    mailChip('mkind','all','Все', n(m => m.status !== 'archived'), S.mailKind==='all') +
+    MAIL_KINDS.map(k => {
+      const c = live(m => m.kind === k.id);
+      return c ? mailChip('mkind', k.id, k.name, c, S.mailKind===k.id) : '';
+    }).join('') +
+    (live(m => !m.kind) ? mailChip('mkind','none','Без типа', live(m => !m.kind), S.mailKind==='none') : '') +
+    (n(m => m.status === 'archived')
+      ? mailChip('mkind','archived','В архиве', n(m => m.status === 'archived'), S.mailKind==='archived')
+      : '') +
+  '</div>';
+}
+
+function mailOutBar(){
+  const M = mailData();
+  const c = M.ocounts || {};
+  const total = (M.outbox || []).length;
+  return '<div class="mail-bar">' +
+    mailChip('mstatus','all','Все', total, S.mailStatus==='all') +
+    OUT_ST.map(st => (c[st.id] || st.id === 'draft')
+      ? mailChip('mstatus', st.id, st.name, c[st.id] || 0, S.mailStatus===st.id)
+      : '').join('') +
+  '</div>';
+}
+
+/* Строка расхода и репутации: цифры сервера, а не наши. Дневной потолок —
+   предохранитель от цикла в агенте, доля отказов — тот же показатель, что
+   Cloudflare рисует у себя в панели. */
+function mailStatLine(){
+  const M = mailData();
+  const d = M.daily, b = M.bounce;
+  if (!d && !b) return '';
+  const parts = [];
+  if (d) parts.push('<span>сегодня ушло <b class="num">'+d.sent_today+'</b> из <b class="num">'+d.limit+'</b></span>');
+  if (b && b.sent) parts.push('<span>за 7 дней отказов <b class="num">'+
+    (b.bounce_rate_pct == null ? '—' : nfmt(b.bounce_rate_pct,2))+'%</b> — '+esc(b.level)+'</span>');
+  if (b && !b.sent) parts.push('<span>за 7 дней писем не было</span>');
+  return '<div class="mail-stat">'+parts.join('')+'</div>';
+}
+
+/* Полный вид письма — и входящего, и исходящего (А1, 08.09). Данные —
+   window.MAILFULL[id]: для исходящего GET /api/outbox/{id} (рендер как при
+   отправке: From, Кому, Тема, тело с подписью, версии), для входящего —
+   GET /api/inbox/{id} (шапка и тело). Текст / HTML переключателем; html —
+   в iframe-песочнице без скриптов, ссылки открываются в новой вкладке. */
+function mailFrameDoc(html){
+  return '<!doctype html><html><head><meta charset="utf-8"><base target="_blank">' +
+    '<style>body{margin:14px 16px;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1a1a1a;background:#fff}' +
+    'a{color:#866A13}img{max-width:100%}p{margin:0 0 12px}</style></head><body>' + html + '</body></html>';
+}
+function mailFrameHTML(html, cls){
+  return '<iframe class="'+(cls || 'mail-frame')+'" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" ' +
+    'referrerpolicy="no-referrer" title="Письмо как его увидит получатель" srcdoc="'+esc(mailFrameDoc(html))+'"></iframe>';
+}
+function looksHtml(t){ return /<\/?(p|div|br|a|html|body|table|span|h\d)\b/i.test(t || ''); }
+function mailDiffHTML(diff){
+  return '<pre class="mail-diff">' + String(diff).split('\n').map(l =>
+    l.startsWith('+') && !l.startsWith('+++') ? '<span class="add">'+esc(l)+'</span>'
+    : l.startsWith('-') && !l.startsWith('---') ? '<span class="del">'+esc(l)+'</span>'
+    : esc(l)).join('\n') + '</pre>';
+}
+function mailViewSeg(id, hasHtml){
+  const v = S.mailView[id] || (hasHtml ? 'html' : 'text');
+  return '<span class="seg seg-lt" role="group" aria-label="Вид письма">' +
+    '<button type="button" data-mailview="text" data-id="'+esc(id)+'" aria-pressed="'+(v==='text')+'">Текст</button>' +
+    (hasHtml ? '<button type="button" data-mailview="html" data-id="'+esc(id)+'" aria-pressed="'+(v==='html')+'">HTML</button>' : '') +
+  '</span>';
+}
+function mailRow(k, v){ return v ? '<div class="side-row"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>' : ''; }
+
+function mailOutFullHTML(m, F){
+  const r = F.render;
+  const v = S.mailView[m.id] || 'html';
+  const st = byId(OUT_ST, F.status) || OUT_ST[0];
+  const when = iso => iso ? new Date(iso).toLocaleString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+  return '<div class="mail-hdr">' +
+      mailRow('От', esc(r.from_name) + ' &lt;' + esc(r.from_address) + '&gt;' +
+        (r.reply_to && r.reply_to !== r.from_address ? ' <span class="hint-lt">· ответ на ' + esc(r.reply_to) + '</span>' : '')) +
+      mailRow('Кому', esc(r.to_address)) +
+      mailRow('Тема', '<b>' + esc(r.subject) + '</b>') +
+      mailRow('Статус', '<span class="badge '+st.cls+'"><i></i>'+st.name+'</span>' +
+        ' <span class="hint-lt">завёл ' + esc(F.created_by === 'max' ? 'ты' : F.created_by) + ' · ' + esc(when(F.created_at)) +
+        ' · версия ' + F.version + '</span>') +
+      (F.status === 'sent' ? mailRow('Ушло', '<span class="num">' + esc(when(F.sent_at)) + '</span>' +
+        (r.message_id ? ' · <span class="mail-msgid">' + esc(r.message_id) + '</span>' : ' · Cloudflare не вернул message-id')) : '') +
+    '</div>' +
+    '<div class="mail-view-bar">' + mailViewSeg(m.id, true) +
+      '<span class="hint-lt">так письмо соберёт путь отправки — вместе с подписью из шаблона</span></div>' +
+    '<div class="mail-render">' +
+      (v === 'html' ? mailFrameHTML(r.html) : '<pre class="mail-text-full">' + esc(r.text) + '</pre>') +
+    '</div>' +
+    (F.versions && F.versions.length
+      ? '<details class="mail-vers"><summary>' + ico('right',13,2.2) + 'Версии черновика: ' + F.versions.length + '</summary>' +
+          F.versions.map(x => '<div class="mail-ver"><b>v' + x.version + '</b> <span class="who">· ' +
+            esc(x.edited_by === 'max' ? 'ты' : x.edited_by) + ' · ' + esc(when(x.created_at)) + ' · md5 ' + esc(String(x.body_md5).slice(0, 8)) + '</span>' +
+            (x.diff ? mailDiffHTML(x.diff) : '<div class="hint-lt" style="margin-top:4px">первая версия</div>') + '</div>').join('') +
+        '</details>'
+      : '');
+}
+
+function mailInFullHTML(m, F){
+  const body = F.body == null ? '' : F.body;
+  const html = looksHtml(body);
+  const v = S.mailView[m.id] || (html ? 'html' : 'text');
+  const when = iso => iso ? new Date(iso).toLocaleString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+  return '<div class="mail-hdr">' +
+      mailRow('От', esc(F.from_addr)) + mailRow('Кому', esc(F.to_addr)) +
+      mailRow('Тема', '<b>' + esc(F.subject || 'без темы') + '</b>') +
+      mailRow('Получено', '<span class="num">' + esc(when(F.received_at)) + '</span>') +
+    '</div>' +
+    '<div class="mail-view-bar">' + mailViewSeg(m.id, html) + '</div>' +
+    '<div class="mail-render">' +
+      (F.body_error ? '<div class="hint-lt">' + esc(F.body_error) + '</div>'
+        : !body ? '<div class="hint-lt">Тело письма не пришло</div>'
+        : v === 'html' ? mailFrameHTML(body) : '<pre class="mail-text-full">' + esc(body) + '</pre>') +
+    '</div>';
+}
+
+function mailInCard(m){
+  const st = byId(IN_ST, m.status) || IN_ST[0];
+  const kind = m.kind ? byId(MAIL_KINDS, m.kind) : null;
+  const open = !!S.mailOpen[m.id];
+  const F = open ? (window.MAILFULL || {})[m.id] : null;
+  const kindSel = '<select class="mail-kind" data-mailkind="'+esc(m.id)+'" aria-label="Тип письма">' +
+      '<option value="" disabled'+(m.kind?'':' selected')+'>тип не задан</option>' +
+      MAIL_KINDS.map(k => '<option value="'+k.id+'"'+(m.kind===k.id?' selected':'')+'>' +
+        esc(k.name)+'</option>').join('') +
+    '</select>';
+  return '<article class="card mail-item" data-mailopen="'+esc(m.id)+'" data-side="in" data-open="'+(open?1:0)+'" data-clickable="1">' +
+      '<div class="mail-meta">' +
+        '<span class="badge '+st.cls+'"><i></i>'+st.name+'</span>' +
+        (kind ? '<span class="badge '+kind.cls+'">'+esc(kind.name)+'</span>' : '') +
+        '<span class="who">'+esc(m.from)+' → '+esc(m.to)+' · '+esc(m.when)+'</span>' +
+      '</div>' +
+      '<h3>'+esc(m.subject || 'без темы')+'</h3>' +
+      (open ? (F ? mailInFullHTML(m, F) : '<div class="mail-body"><span class="hint">Читаю письмо…</span></div>') : '') +
+      '<div class="mail-acts">' +
+        '<button class="btn btn-sm btn-lt" data-mailshow="'+esc(m.id)+'">' +
+          ico(open?'eyeOff':'eye',14,1.8)+(open?'Свернуть':'Открыть')+'</button>' +
+        '<button class="btn btn-sm btn-primary" data-mailreply="'+esc(m.id)+'">' +
+          ico('send',14,2)+'Ответить</button>' +
+        (m.status === 'new'
+          ? '<button class="btn btn-sm btn-lt" data-mailst="read" data-id="'+esc(m.id)+'">' +
+              ico('check',14,2)+'Прочитано</button>' : '') +
+        (m.status === 'archived'
+          ? '<button class="btn btn-sm btn-lt" data-mailst="read" data-id="'+esc(m.id)+'">' +
+              ico('rotate',14,2)+'Вернуть из архива</button>'
+          : '<button class="btn btn-sm btn-lt" data-mailst="archived" data-id="'+esc(m.id)+'">' +
+              ico('box',14,1.8)+'В архив</button>') +
+        kindSel +
+      '</div>' +
+    '</article>';
+}
+
+function mailOutCard(m){
+  const st = byId(OUT_ST, m.status) || OUT_ST[0];
+  const open = !!S.mailOpen[m.id];
+  const F = open ? (window.MAILFULL || {})[m.id] : null;
+  let note = '';
+  if (m.status === 'sent')
+    note = '<div class="mail-note '+(m.bounced ? 'no' : 'ok')+'">'+esc(m.note)+'</div>';
+  else if (m.status === 'failed')
+    note = '<div class="mail-note no">'+esc(m.note || 'Cloudflare не принял письмо')+'</div>';
+  else if (m.status === 'approved')
+    note = '<div class="mail-note">Отправляется прямо сейчас — обнови экран через секунду.</div>';
+
+  let acts = '<button class="btn btn-sm btn-lt" data-mailshow="'+esc(m.id)+'">' +
+      ico(open?'eyeOff':'eye',14,1.8)+(open?'Свернуть':'Открыть')+'</button>';
+  if (m.status === 'draft' || m.status === 'failed'){
+    acts += '<button class="btn btn-sm btn-primary" data-mailsend="'+esc(m.id)+'">'+ico('send',14,2)+
+        (m.status === 'failed' ? 'Отправить ещё раз' : 'Отправить')+'</button>' +
+      (m.status === 'draft'
+        ? '<button class="btn btn-sm btn-lt" data-mailedit="'+esc(m.id)+'">'+ico('sliders',14,1.8)+'Править</button>'
+        : '') +
+      '<button class="btn btn-sm btn-coral" data-mailcancel="'+esc(m.id)+'">'+ico('x',14,2.2)+'Отменить</button>';
+  }
+  return '<article class="card mail-item" data-mailopen="'+esc(m.id)+'" data-side="out" data-open="'+(open?1:0)+'" data-clickable="1">' +
+      '<div class="mail-meta">' +
+        '<span class="badge '+st.cls+'"><i></i>'+st.name+'</span>' +
+        '<span class="who">'+esc(m.to)+' · '+esc(m.when)+' · черновик от '+esc(m.by)+
+          (m.version > 1 ? ' · v'+m.version : '')+'</span>' +
+      '</div>' +
+      '<h3>'+esc(m.subject || 'без темы')+'</h3>' +
+      (open
+        ? (F ? mailOutFullHTML(m, F) : '<div class="mail-body"><span class="hint">Собираю письмо…</span></div>')
+        : '<p class="prev">'+esc(m.text || '')+'</p>') +
+      note + '<div class="mail-acts">' + acts + '</div>' +
+    '</article>';
+}
+
+function viewMail(){
+  const M = mailData();
+  const inbox = mailInFiltered(), out = mailOutFiltered();
+  const nIn = (M.inbox || []).length, nOut = (M.outbox || []).length;
+
+  const inCol = '<section class="mail-col" data-side="in">' +
+      '<div class="mail-col-head"><h3>Входящие</h3>' +
+        '<span class="hint">приходят на ваш домен сами</span></div>' +
+      mailInBar() +
+      (nIn
+        ? (inbox.length
+            ? inbox.map(mailInCard).join('')
+            : '<div class="kempty">Под этот фильтр писем нет</div>')
+        : '<div class="kempty">Писем нет</div>') +
+    '</section>';
+
+  const outCol = '<section class="mail-col" data-side="out">' +
+      '<div class="mail-col-head"><h3>Исходящие</h3>' +
+        '<span class="hint">уходят только по твоему нажатию</span>' +
+        '<button class="btn btn-sm btn-primary" style="margin-left:auto" data-mailnew="1">' +
+          ico('plus',14,2.2)+'Написать</button></div>' +
+      mailStatLine() +
+      mailOutBar() +
+      (nOut
+        ? (out.length
+            ? out.map(mailOutCard).join('')
+            : '<div class="kempty">Под этот фильтр писем нет</div>')
+        : '<div class="kempty">Исходящих писем нет</div>') +
+    '</section>';
+
+  return '<div class="view-pad scroll">' +
+    '<div class="head-row"><div><h2>Почта</h2>' +
+      '<div class="hint">Одна переписка в двух столбцах. Черновик может завести агент, ' +
+        'отправить — только ты: у агентов такого маршрута нет.</div></div></div>' +
+    '<div class="seg mail-seg">' +
+      '<button data-mailcol="in"  aria-pressed="'+(S.mailCol==='in')+'">Входящие<span class="cnt num">'+nIn+'</span></button>' +
+      '<button data-mailcol="out" aria-pressed="'+(S.mailCol==='out')+'">Исходящие<span class="cnt num">'+nOut+'</span></button>' +
+    '</div>' +
+    '<div class="mail-cols" data-col="'+S.mailCol+'">' + inCol + outCol + '</div>' +
+  '</div>';
+}
+
+/* ============================================================
+   События: одна делегированная точка входа вместо сотни слушателей
+   ============================================================ */
+function closest(el, sel){
+  while (el && el !== document){ if (el.matches && el.matches(sel)) return el; el = el.parentNode; }
+  return null;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const hit = sel => closest(t, sel);
+  let el;
+
+  /* ---- всплывающие панели ---- */
+  el = hit('[data-pop]');
+  if (el){
+    e.preventDefault();
+    const kind = el.getAttribute('data-pop');
+    const box = kind === 'agent' ? $('#popAgentTop') : $('#popWidgets');
+    if (!box) return;
+    if (!box.hidden){ closePops(); el.setAttribute('aria-expanded','false'); return; }
+    openPop(box, kind === 'agent' ? agentPopHTML() : widgetsPopHTML());
+    el.setAttribute('aria-expanded','true');
+    return;
+  }
+  if (!hit('.pop')) closePops();
+
+  /* карточка агента — маршрут agent; с телефона рейл закрывается сам */
+  el = hit('[data-agentcard]');
+  if (el){ go('agent', { agentId: el.getAttribute('data-agentcard') }); return; }
+
+  el = hit('[data-toggle]');
+  if (el){
+    const id = el.getAttribute('data-toggle');
+    if (id === '__all') S.metrics.forEach(m => { m.on = true; });
+    else { const m = byId(S.metrics,id); m.on = !m.on; }
+    render();
+    const box = $('#popWidgets');
+    if (box){ openPop(box, widgetsPopHTML()); const a = $('[data-pop="widgets"]'); if (a) a.setAttribute('aria-expanded','true'); }
+    return;
+  }
+  el = hit('[data-hide]');
+  if (el){ e.stopPropagation(); const m = byId(S.metrics, el.getAttribute('data-hide')); m.on = false; render();
+    toast('Виджет скрыт: ' + m.title); return; }
+  /* Клик по виджету аналитики — детальный экран; наведение по графику не мешает */
+  el = hit('[data-tile-open]');
+  if (el){ go('andetail', { anKind: el.getAttribute('data-tile-open') === 'ga4' ? 'ga4' : 'llm' }); return; }
+
+  /* ---- навигация ---- */
+  el = hit('[data-nav]');   if (el){ go(el.getAttribute('data-nav')); return; }
+  el = hit('[data-go]');    if (el){ go(el.getAttribute('data-go'), { libCat:null }); return; }
+  el = hit('[data-chat]');  if (el){ go('chat', { chatId: el.getAttribute('data-chat') }); return; }
+  /* «N файлов» на карточке проекта — папка проекта в левой панели Библиотеки (Б3) */
+  el = hit('[data-openfolder]');
+  if (el){ e.stopPropagation(); go('library', { fm:{ panel:'L', root:'canon', path: el.getAttribute('data-openfolder').split(' · ')[0] } }); return; }
+  el = hit('[data-project]'); if (el){ openEntityChat('project', el.getAttribute('data-project')); return; }
+  el = hit('[data-agent]');   if (el){ openEntityChat('agent',   el.getAttribute('data-agent')); return; }
+
+
+  /* ---- утверждение ---- */
+  el = hit('[data-view]');  if (el){ S.apprView  = el.getAttribute('data-view');  render(); return; }
+  el = hit('[data-atab]');  if (el){ S.apprTab   = el.getAttribute('data-atab');   render(); return; }
+  el = hit('[data-aperiod]'); if (el){ S.apprPeriod = el.getAttribute('data-aperiod'); render(); return; }
+  el = hit('[data-atype]'); if (el){ S.apprType  = el.getAttribute('data-atype'); render(); return; }
+  el = hit('[data-aagent]');if (el){ S.apprAgent = el.getAttribute('data-aagent');render(); return; }
+  el = hit('[data-agroup]');if (el){ S.apprGroup = el.getAttribute('data-agroup');render(); return; }
+  el = hit('[data-do]');    if (el){ doApproval(el.getAttribute('data-id'), el.getAttribute('data-do')); return; }
+  el = hit('[data-undo]');  if (el){ undoApproval(el.getAttribute('data-undo')); return; }
+  el = hit('[data-cmtsend]'); if (el){ addComment(el.getAttribute('data-cmtsend')); return; }
+  el = hit('[data-cmt]');
+  if (el){
+    const id = el.getAttribute('data-cmt');
+    S.openCmt[id] = !S.openCmt[id];
+    const box = $('[data-cmtbox="'+id+'"]');
+    if (box){
+      box.setAttribute('data-open', S.openCmt[id] ? '1' : '0');
+      if (S.openCmt[id]){ const ta = $('[data-cmtinput="'+id+'"]'); if (ta) setTimeout(() => ta.focus(), 60); }
+    }
+    return;
+  }
+  el = hit('[data-appr-open]');
+  if (el){
+    /* из канбана — в ленту на тот таб, где лежит карточка */
+    const a = byId(S.approvals, el.getAttribute('data-appr-open'));
+    S.apprView = 'feed'; S.apprTab = (a && a.status !== 'pending') ? 'done' : 'pending';
+    S.flash = el.getAttribute('data-appr-open'); render(); return;
+  }
+
+  /* ---- почта: фильтры и переключение столбцов.
+     Всё, что ходит на сервер, живёт в live.js — здесь только состояние вида. */
+  el = hit('[data-mkind]');   if (el){ S.mailKind   = el.getAttribute('data-mkind');   render(); return; }
+  el = hit('[data-mstatus]'); if (el){ S.mailStatus = el.getAttribute('data-mstatus'); render(); return; }
+  el = hit('[data-mailcol]'); if (el){ S.mailCol    = el.getAttribute('data-mailcol'); render(); return; }
+
+  /* ---- календарь и карта ---- */
+  el = hit('[data-tab]');   if (el){ S.calTab = el.getAttribute('data-tab'); S.route = 'calendar'; render(); return; }
+  el = hit('[data-ev]');    if (el){ S.eventId = el.getAttribute('data-ev'); render(); return; }
+  el = hit('[data-ev-close]'); if (el){ S.eventId = null; render(); return; }
+  /* «Ведёт к цели» из календаря: открыть карту, раскрыть ветку до узла */
+  el = hit('[data-node]');
+  if (el){
+    const nid = el.getAttribute('data-node');
+    const b = branchOf(nid);
+    if (b && b.id) S.mapOpen[b.id] = true;
+    S.mapOpen[nid] = true;
+    S.hitNodes = {}; S.hitNodes[nid] = true;
+    S.calTab = 'map'; render();
+    return;
+  }
+  /* Ментальная карта: слой и узел разворачиваются, листья ведут в календарь */
+  el = hit('[data-mml]');
+  if (el){ const id = el.getAttribute('data-mml'); S.mapOpen[id] = !S.mapOpen[id]; mapSaveState(); render(); return; }
+  el = hit('[data-mmn]');
+  if (el){
+    const id = el.getAttribute('data-mmn');
+    S.mapOpen[id] = !S.mapOpen[id];
+    if (!S.mapOpen[id]) delete S.hitNodes[id];
+    mapSaveState();
+    render();
+    return;
+  }
+  el = hit('[data-mapall]');
+  if (el){ mapSetAll(el.getAttribute('data-mapall') === 'open'); render(); return; }
+  el = hit('[data-mmzoom]');
+  if (el){ mmZoomBtn(el.getAttribute('data-mmzoom')); return; }
+  el = hit('[data-mmt]');
+  if (el){
+    S.calTab = 'cal';
+    S.calDate = el.getAttribute('data-mmdate') || S.calDate;
+    S.eventId = 'ev-' + el.getAttribute('data-mmt');
+    render();
+    return;
+  }
+  el = hit('[data-mmm]');
+  if (el){
+    const d = el.getAttribute('data-mmm');
+    if (!d){ toast('У этой вехи нет даты'); return; }
+    S.calTab = 'cal'; S.calDate = d; S.eventId = null; render();
+    return;
+  }
+
+});
+
+/* Прототипных заглушек в интерфейсе не осталось (правило владельца 29.08:
+   либо элемент работает, либо его нет). Каждое действие ведёт в живой
+   обработчик live.js: «+ Новый чат», «Новый проект», «Журнал», отметка и
+   перенос задачи календаря. Прежний общий перехват [data-act] с ответом
+   «в прототипе это заглушка» удалён вместе с картой NOT_YET: он же
+   отвечал «Отмечено сделанным», когда задача не находилась, — то есть
+   подтверждал то, чего не произошло. */
+
+/* Выдвижная панель на телефоне. На широком экране кнопка скрыта и не мешает. */
+function railOpen(on){
+  $('#app').setAttribute('data-rail', on ? '1' : '0');
+  $('#burger').setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+$('#burger').innerHTML = ico('feed',20,1.9);
+$('#burger').addEventListener('click', () => {
+  railOpen($('#app').getAttribute('data-rail') !== '1');
+});
+$('#railScrim').addEventListener('click', () => railOpen(false));
+/* Ушли в раздел или в ветку — панель закрывается сама, иначе она перекрывает экран */
+$('.rail').addEventListener('click', e => {
+  if (e.target.closest('[data-nav],[data-chat]')) railOpen(false);
+});
+
+$('#newChat').setAttribute('data-act','new-chat');
+$('#brandMark').innerHTML = ico('brand',24,1.6);
+/* Логотип ведёт на главный экран — чат без выбранной ветки (пожелание владельца 08.09); на телефоне панель закрывается */
+$('#brandHome').addEventListener('click', () => { S.chatId = null; go('chat'); railOpen(false); });
+$('#newChat').innerHTML = ico('plus',17,2);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    const open = $$('.pop').some(p => !p.hidden);
+    if (open){ closePops(); return; }
+    if ($('#app').getAttribute('data-rail') === '1'){ railOpen(false); return; }
+    if (S.route === 'calendar' && S.eventId){ S.eventId = null; render(); }
+  }
+});
+
+/* Подсветка карточки, на которую перешли из канбана */
+const _after = afterRender;
+afterRender = function(){
+  _after();
+  if (S.flash){
+    const card = $('[data-appr="'+S.flash+'"]');
+    S.flash = null;
+    if (card){
+      card.scrollIntoView({ block:'center', behavior:'smooth' });
+      card.style.boxShadow = '0 0 0 2px var(--gold), var(--sh-2)';
+      setTimeout(() => { card.style.boxShadow = ''; }, 1400);
+    }
+  }
+};
+
+/* ============================================================
+   ИГРОВОЙ РЕЖИМ — тумблер, слой сцены, панель поверх сцены
+   Правка владельца 09.09.2026: офис — это режим, а не экран. Сцена живёт своим слоем
+   рядом с #view и не пересобирается при переходах; панель открывается поверх неё,
+   клик по затемнению возвращает к сцене, опрос сцены при этом не останавливается.
+   ============================================================ */
+const MODE_LS = 'maxsquad.mode';   /* выбор помним отдельно для телефона и десктопа */
+
+function modeKind(){
+  return window.matchMedia('(max-width:900px)').matches ? 'phone' : 'desktop';
+}
+function readMode(){
+  try { const o = JSON.parse(localStorage.getItem(MODE_LS) || '{}');
+        return o[modeKind()] === 'game' ? 'game' : 'work'; }
+  catch (e) { return 'work'; }     /* приватный режим — просто рабочий */
+}
+function saveMode(m){
+  try { const o = JSON.parse(localStorage.getItem(MODE_LS) || '{}');
+        o[modeKind()] = m; localStorage.setItem(MODE_LS, JSON.stringify(o)); }
+  catch (e) { /* приватный режим */ }
+}
+function renderModeSwitch(){
+  document.querySelectorAll('.ms-btn').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.appmode === S.mode)));
+}
+async function setMode(m){
+  const app = $('#app');
+  if (m === 'game'){
+    const ok = window.OFFICE && await window.OFFICE.enable();
+    if (!ok){ toast('Сцена не загрузилась — остаёмся в рабочем режиме', 'warn'); return; }
+    S.mode = 'game'; app.classList.add('game'); app.classList.remove('opanel');
+  } else {
+    S.mode = 'work'; app.classList.remove('game', 'opanel');
+    if (window.OFFICE) window.OFFICE.disable();
+  }
+  saveMode(S.mode); renderModeSwitch();
+}
+function openPanel(){ if (S.mode === 'game') $('#app').classList.add('opanel'); }
+function closePanel(){ $('#app').classList.remove('opanel'); }
+
+/* Переход по приложению в игровом режиме открывает панель поверх сцены. */
+const _goBase = go;
+/* Панель открываем ДО отрисовки: экран измеряет себя при монтировании (высота поля
+   ввода, прокрутка ленты), а в скрытом листе все размеры нулевые. */
+go = function(route, opts){ openPanel(); _goBase(route, opts); };
+
+/* Действия сцены: клик по столу — чат с агентом, по доске/стойке/станку — их панели. */
+window.OFFICE_ACT = function(action){
+  if (!action) return;
+  const i = action.indexOf(':');
+  const kind = i < 0 ? action : action.slice(0, i);
+  const arg = i < 0 ? '' : action.slice(i + 1);
+  if (kind === 'chat'){
+    /* Только живая ветка. Прототипный openEntityChat заводил ветку на лету с
+       приветствием «На связи. Чем помочь?», которого агент не говорил, и временем
+       из NOW — выдуманный диалог в интерфейсе (§5.1). Теперь то же, что по карточке
+       агента: последняя живая ветка или новая через /api/chats. */
+    if (window.LIVE_OPEN_AGENT){ window.LIVE_OPEN_AGENT(arg); return; }
+    toast('Чат недоступен: живой слой не загрузился');
+    return;
+  }
+  if (kind === 'screen'){ go(arg === 'agents' ? 'agents' : arg); return; }
+  if (kind === 'open'){
+    const url = ((window.APP_CONFIG || {}).service_links || {})[arg];
+    if (url) window.open(url, '_blank', 'noopener');
+  }
+};
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.ms-btn');
+  if (b){ setMode(b.dataset.appmode); return; }   /* data-mode занят Plan/Act в live.js */
+});
+
+/* Подпись кнопки шапки по долгому нажатию — на узком экране, где у кнопок
+   только иконки (решение 23.11.2026). title палец не показывает, поэтому своя
+   подсказка: 450 мс удержания → подпись под кнопкой на 1,6 с; клик, который
+   браузер пришлёт после такого удержания, гасится — подсказка не должна
+   нажимать кнопку. Обычное короткое касание работает как раньше. */
+(function(){
+  const NARROW = matchMedia('(max-width:700px)');
+  const SEL = '.topbar [data-tip]';
+  let timer = 0, hideT = 0, tip = null, swallow = false;
+  function hide(){ clearTimeout(hideT); if (tip){ tip.remove(); tip = null; } }
+  function show(el){
+    hide();
+    tip = document.createElement('div');
+    tip.className = 'tb-tip'; tip.setAttribute('role', 'tooltip');
+    tip.textContent = el.getAttribute('data-tip');
+    document.body.appendChild(tip);
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth;
+    tip.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))) + 'px';
+    tip.style.top = Math.round(r.bottom + 6) + 'px';
+    hideT = setTimeout(hide, 1600);
+  }
+  document.addEventListener('pointerdown', e => {
+    hide(); swallow = false; clearTimeout(timer);
+    if (e.pointerType !== 'touch' || !NARROW.matches) return;
+    const el = e.target.closest && e.target.closest(SEL);
+    if (!el) return;
+    timer = setTimeout(() => { swallow = true; show(el); }, 450);
+  }, true);
+  ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => clearTimeout(timer), true));
+  window.addEventListener('click', e => {
+    if (!swallow) return;
+    swallow = false;
+    if (e.target.closest && e.target.closest(SEL)){ e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  /* долгое нажатие на ссылке («Экспорт CSV») открыло бы меню браузера поверх подсказки */
+  document.addEventListener('contextmenu', e => {
+    if (NARROW.matches && e.target.closest && e.target.closest(SEL)) e.preventDefault();
+  }, true);
+  addEventListener('scroll', hide, true);
+})();
+$('#oscrim').addEventListener('click', closePanel);
+$('#opanelClose').addEventListener('click', closePanel);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('#app').classList.contains('opanel')) closePanel();
+});
+
+window.addEventListener('load', () => {
+  S.mode = 'work'; renderModeSwitch();
+  if (readMode() === 'game') setMode('game');
+});
+
+render();
+</script>
+<script src="live.js"></script>
+<script src="office.js?v=d88cd8"></script>
+</body>
+</html>

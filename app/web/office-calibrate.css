@@ -1,0 +1,100 @@
+/* ============================================================
+   Режим калибровки: слой поверх сцены и панель. Конверт 09.09, §3.
+   Файл грузится только вместе с office-calibrate.js по флагу — в обычном заходе
+   его нет. Красоты здесь нет намеренно: это инструмент.
+   ============================================================ */
+
+/* Слой меток поверх сцены. z-index выше спрайтов (у них z = координата ног, до 1686),
+   иначе метки прячутся за персонажами. Клики по сцене на время калибровки забирает он. */
+.ocal-layer{ position:absolute;inset:0;z-index:9000 }
+.ocal-layer.grid{
+  background-image:
+    repeating-linear-gradient(to right, rgba(255,255,255,.20) 0 1px, transparent 1px 3.9556%),
+    repeating-linear-gradient(to bottom, rgba(255,255,255,.20) 0 1px, transparent 1px 5.9312%);
+}
+.ocal-m{ position:absolute;cursor:move;touch-action:none }
+.ocal-r{ border:1px dashed rgba(120,200,255,.55);background:rgba(120,200,255,.06) }
+.ocal-r:hover{ border-color:rgba(120,200,255,.95);background:rgba(120,200,255,.14) }
+.ocal-r.on{ border:2px solid #ffcc4d;background:rgba(255,204,77,.16) }
+.ocal-a{
+  width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+  border:2px solid rgba(120,255,180,.9);background:rgba(0,0,0,.45);
+}
+.ocal-a:hover{ border-color:#8fffc8;background:rgba(120,255,180,.35) }
+.ocal-a.on{
+  border-color:#ffcc4d;background:rgba(255,204,77,.5);
+  box-shadow:0 0 0 1px #000, 0 0 10px rgba(255,204,77,.9);
+}
+/* Габариты кадра выделенного персонажа: видно, где у него голова и где ноги. */
+.ocal-sprite{ position:absolute;display:none;border:1px solid rgba(255,120,120,.9);pointer-events:none }
+.ocal-sprite::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;border-bottom:1px dashed rgba(255,120,120,.9);
+}
+
+/* Пока панель открыта, сцена отодвигается: иначе правый край (диван, футбол, доска)
+   оказывается под панелью — а калибровать надо именно его. */
+body.ocal-open .ostage{ padding-right:min(330px, 92vw) }
+@media (max-width:900px){
+  body.ocal-open .ostage{ padding-right:0;padding-bottom:56dvh }
+}
+
+/* ---------- панель ---------- */
+.ocal{
+  position:fixed;top:0;right:0;bottom:0;width:min(330px, 92vw);z-index:9999;
+  display:flex;flex-direction:column;background:#11151c;color:#dfe7f0;
+  border-left:1px solid #2b3340;
+  font:500 12px/1.35 ui-sans-serif,system-ui,sans-serif;
+}
+.ocal header{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #2b3340;
+  background:#161c25;flex:none;
+}
+.ocal header b{ font-size:13px }
+.ocal .ocal-x{
+  margin-left:auto;width:26px;height:26px;border:1px solid #2b3340;border-radius:6px;
+  background:#1d242e;color:#dfe7f0;cursor:pointer;font-size:15px;line-height:1;
+}
+.ocal.small .ocal-body{ display:none }
+.ocal.small{ bottom:auto;border-bottom:1px solid #2b3340 }
+.ocal-body{ flex:1;min-height:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px }
+.ocal-row{ display:flex;gap:6px;flex-wrap:wrap }
+.ocal-nums label{ flex:1;min-width:60px;display:flex;align-items:center;gap:4px;color:#8fa3b8 }
+.ocal-nums input{
+  width:100%;min-width:0;padding:4px 6px;border:1px solid #2b3340;border-radius:5px;
+  background:#0c1017;color:#eaf2fb;font:600 12px/1.2 ui-monospace,Menlo,monospace;
+}
+.ocal-nums input:disabled{ opacity:.35 }
+.ocal-sel{ color:#8fa3b8;font-size:11px;word-break:break-all }
+.ocal button{
+  padding:5px 9px;border:1px solid #2b3340;border-radius:6px;background:#1d242e;color:#dfe7f0;
+  cursor:pointer;font:600 11px/1.2 inherit;
+}
+.ocal button:hover{ background:#26303c }
+.ocal button.on{ background:#ffcc4d;color:#241c00;border-color:#ffcc4d }
+.ocal-sl{ display:block;color:#8fa3b8;font-size:11px }
+.ocal-sl output{ color:#eaf2fb;font:600 11px/1.2 ui-monospace,Menlo,monospace;float:right }
+.ocal-sl input{ width:100%;margin-top:2px }
+.ocal-tools{ margin-top:2px }
+.ocal-load summary{ cursor:pointer;color:#8fa3b8;font-size:11px }
+.ocal-load textarea{
+  width:100%;margin-top:6px;padding:6px;border:1px solid #2b3340;border-radius:6px;
+  background:#0c1017;color:#eaf2fb;font:500 11px/1.3 ui-monospace,Menlo,monospace;resize:vertical;
+}
+.ocal-note{ display:none;color:#e0b64d;font-size:11px;line-height:1.35;margin:-2px 0 2px }
+.ocal-msg{ min-height:14px;color:#8fd08a;font-size:11px }
+.ocal-msg.bad{ color:#ef9aa8 }
+.ocal-list{ display:flex;flex-direction:column;gap:2px }
+.ocal-list h5{ margin:8px 0 2px;color:#7f93a8;font-size:10px;text-transform:uppercase;letter-spacing:.06em }
+.ocal-item{ text-align:left;font-weight:500 }
+.ocal-item.on{ background:#ffcc4d;color:#241c00;border-color:#ffcc4d }
+
+/* Телефон: панель снизу, чтобы сцена оставалась видна над ней. */
+@media (max-width:900px) and (orientation:portrait){
+  .ocal{ top:auto;left:0;width:auto;max-height:56dvh;border-left:0;border-top:1px solid #2b3340 }
+  .ocal.small{ max-height:none }
+}
+/* Горизонталь телефона: экран низкий, лист снизу съел бы всю сцену — панель сбоку. */
+@media (max-width:900px) and (orientation:landscape){
+  .ocal{ width:min(300px, 46vw) }
+  body.ocal-open .ostage{ padding-right:min(300px, 46vw);padding-bottom:0 }
+}

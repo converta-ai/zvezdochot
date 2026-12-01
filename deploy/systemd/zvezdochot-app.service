@@ -1,0 +1,46 @@
+# Host install of the Max Squad app (instead of the `app` compose service), e.g. when
+# you want the chat bridge to use the Claude Code CLI installed for your user.
+# Replace YOURUSER and /path/to/zvezdochot, then:
+#   sudo cp deploy/systemd/zvezdochot-app.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now zvezdochot-app
+[Unit]
+Description=Max Squad — orchestrator API and Claude Code bridge
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=YOURUSER
+Group=YOURUSER
+WorkingDirectory=/path/to/zvezdochot/app
+EnvironmentFile=/path/to/zvezdochot/.env
+Environment=PYTHONUNBUFFERED=1
+
+# Empty working dir for headless chat sessions: /var/lib/zvezdochot-chat
+StateDirectory=zvezdochot-chat
+StateDirectoryMode=0750
+
+# Secrets as 0400 files in $CREDENTIALS_DIRECTORY — not in the environment, not in `ps`.
+LoadCredential=redis_password:/path/to/zvezdochot/secrets/redis_password
+LoadCredential=pg_platform_password:/path/to/zvezdochot/secrets/pg_platform_password
+LoadCredential=vkey_orchestrator:/path/to/zvezdochot/secrets/vkey_orchestrator
+LoadCredential=notify_token:/path/to/zvezdochot/secrets/notify_token
+LoadCredential=litellm_master_key:/path/to/zvezdochot/secrets/litellm_master_key
+LoadCredential=telegram_bot_token:/path/to/zvezdochot/secrets/telegram_bot_token
+LoadCredential=cloudflare_email_token:/path/to/zvezdochot/secrets/cloudflare_email_token
+
+ExecStart=/path/to/zvezdochot/app/.venv/bin/uvicorn orchestrator.main:app \
+    --host 127.0.0.1 --port 8090 --no-server-header --proxy-headers
+Restart=always
+RestartSec=3s
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

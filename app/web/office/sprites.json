@@ -1,0 +1,1651 @@
+{
+ "build": "d88cd8",
+ "version": 1,
+ "generated": "2026-09-09T06:56:17Z",
+ "source": "«Сдачи» → hermes/MaxSquad Office PNG (листы 2528×1686, 08.09.2026)",
+ "scene_base_px": 240,
+ "atlas_base_px": 256,
+ "seat_crop": 0.62,
+ "pad": 2,
+ "extrude": 1,
+ "agents": {
+  "orchestrator": {
+   "name": "Арчи",
+   "sheet": "Archi Boss.png",
+   "atlas": "archi.a643cd6e.png",
+   "cell": {
+    "w": 153,
+    "h": 268
+   },
+   "anchor": {
+    "x": 76,
+    "y": 266
+   },
+   "count": 16,
+   "sheet_base_h": 460,
+   "scale": 0.5565,
+   "growth": 1.0,
+   "sex": "m",
+   "side_facing": "right",
+   "sit_temporary": false,
+   "poses": {
+    "stand_front": 3,
+    "idle_front": 1,
+    "stand_back": 5,
+    "stand_side": 11,
+    "sit_back": 13,
+    "sit_side": null,
+    "stretch": null,
+    "mug": 14,
+    "wave": 15,
+    "walk_front": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "walk_back": [
+     7,
+     4,
+     9,
+     6
+    ],
+    "walk_side": [
+     8,
+     11,
+     10,
+     12
+    ],
+    "type": [
+     13
+    ]
+   },
+   "frames": [
+    {
+     "i": 1,
+     "x": 0,
+     "w": 135,
+     "h": 257,
+     "ox": 14,
+     "oy": 9,
+     "floor_cut": 0
+    },
+    {
+     "i": 2,
+     "x": 153,
+     "w": 124,
+     "h": 259,
+     "ox": 14,
+     "oy": 7,
+     "floor_cut": 0
+    },
+    {
+     "i": 3,
+     "x": 306,
+     "w": 134,
+     "h": 257,
+     "ox": 5,
+     "oy": 9,
+     "floor_cut": 0
+    },
+    {
+     "i": 4,
+     "x": 459,
+     "w": 124,
+     "h": 256,
+     "ox": 14,
+     "oy": 10,
+     "floor_cut": 0
+    },
+    {
+     "i": 5,
+     "x": 612,
+     "w": 131,
+     "h": 257,
+     "ox": 11,
+     "oy": 9,
+     "floor_cut": 0
+    },
+    {
+     "i": 6,
+     "x": 765,
+     "w": 123,
+     "h": 258,
+     "ox": 15,
+     "oy": 8,
+     "floor_cut": 0
+    },
+    {
+     "i": 7,
+     "x": 918,
+     "w": 129,
+     "h": 258,
+     "ox": 11,
+     "oy": 8,
+     "floor_cut": 0
+    },
+    {
+     "i": 8,
+     "x": 1071,
+     "w": 123,
+     "h": 257,
+     "ox": 15,
+     "oy": 9,
+     "floor_cut": 0
+    },
+    {
+     "i": 9,
+     "x": 1224,
+     "w": 122,
+     "h": 263,
+     "ox": 19,
+     "oy": 3,
+     "floor_cut": 0
+    },
+    {
+     "i": 10,
+     "x": 1377,
+     "w": 125,
+     "h": 264,
+     "ox": 14,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 11,
+     "x": 1530,
+     "w": 122,
+     "h": 263,
+     "ox": 22,
+     "oy": 3,
+     "floor_cut": 0
+    },
+    {
+     "i": 12,
+     "x": 1683,
+     "w": 81,
+     "h": 263,
+     "ox": 37,
+     "oy": 3,
+     "floor_cut": 0
+    },
+    {
+     "i": 13,
+     "x": 1836,
+     "w": 81,
+     "h": 263,
+     "ox": 36,
+     "oy": 3,
+     "floor_cut": 0
+    },
+    {
+     "i": 14,
+     "x": 1989,
+     "w": 149,
+     "h": 244,
+     "ox": 2,
+     "oy": 22,
+     "floor_cut": 0
+    },
+    {
+     "i": 15,
+     "x": 2142,
+     "w": 113,
+     "h": 263,
+     "ox": 25,
+     "oy": 3,
+     "floor_cut": 0
+    },
+    {
+     "i": 16,
+     "x": 2295,
+     "w": 125,
+     "h": 263,
+     "ox": 24,
+     "oy": 3,
+     "floor_cut": 0
+    }
+   ]
+  },
+  "dsh": {
+   "name": "Миша Deep",
+   "sheet": "Misha Deep.png",
+   "atlas": "misha.49798e89.png",
+   "cell": {
+    "w": 164,
+    "h": 276
+   },
+   "anchor": {
+    "x": 82,
+    "y": 274
+   },
+   "count": 15,
+   "sheet_base_h": 454,
+   "scale": 0.5639,
+   "growth": 1.0,
+   "sex": "m",
+   "side_facing": "right",
+   "sit_temporary": false,
+   "poses": {
+    "stand_front": 3,
+    "idle_front": 1,
+    "stand_back": 4,
+    "stand_side": 11,
+    "sit_back": 12,
+    "sit_side": null,
+    "stretch": null,
+    "mug": 14,
+    "wave": 14,
+    "walk_front": [
+     0,
+     3,
+     2
+    ],
+    "walk_back": [
+     6,
+     4,
+     7,
+     5
+    ],
+    "walk_side": [
+     8,
+     11,
+     10
+    ],
+    "type": [
+     12,
+     13
+    ],
+    "turn_back": 9
+   },
+   "frames": [
+    {
+     "i": 1,
+     "x": 0,
+     "w": 135,
+     "h": 255,
+     "ox": 19,
+     "oy": 19,
+     "floor_cut": 0
+    },
+    {
+     "i": 2,
+     "x": 164,
+     "w": 94,
+     "h": 255,
+     "ox": 34,
+     "oy": 19,
+     "floor_cut": 0
+    },
+    {
+     "i": 3,
+     "x": 328,
+     "w": 130,
+     "h": 255,
+     "ox": 20,
+     "oy": 19,
+     "floor_cut": 0
+    },
+    {
+     "i": 4,
+     "x": 492,
+     "w": 106,
+     "h": 256,
+     "ox": 29,
+     "oy": 18,
+     "floor_cut": 0
+    },
+    {
+     "i": 5,
+     "x": 656,
+     "w": 104,
+     "h": 256,
+     "ox": 31,
+     "oy": 18,
+     "floor_cut": 0
+    },
+    {
+     "i": 6,
+     "x": 820,
+     "w": 104,
+     "h": 256,
+     "ox": 31,
+     "oy": 18,
+     "floor_cut": 0
+    },
+    {
+     "i": 7,
+     "x": 984,
+     "w": 131,
+     "h": 256,
+     "ox": 16,
+     "oy": 18,
+     "floor_cut": 0
+    },
+    {
+     "i": 8,
+     "x": 1148,
+     "w": 105,
+     "h": 256,
+     "ox": 30,
+     "oy": 18,
+     "floor_cut": 0
+    },
+    {
+     "i": 9,
+     "x": 1312,
+     "w": 118,
+     "h": 272,
+     "ox": 31,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 10,
+     "x": 1476,
+     "w": 123,
+     "h": 272,
+     "ox": 26,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 11,
+     "x": 1640,
+     "w": 124,
+     "h": 272,
+     "ox": 29,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 12,
+     "x": 1804,
+     "w": 86,
+     "h": 272,
+     "ox": 43,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 13,
+     "x": 1968,
+     "w": 160,
+     "h": 251,
+     "ox": 2,
+     "oy": 23,
+     "floor_cut": 0
+    },
+    {
+     "i": 14,
+     "x": 2132,
+     "w": 160,
+     "h": 251,
+     "ox": 2,
+     "oy": 23,
+     "floor_cut": 0
+    },
+    {
+     "i": 15,
+     "x": 2296,
+     "w": 135,
+     "h": 271,
+     "ox": 27,
+     "oy": 3,
+     "floor_cut": 0
+    }
+   ]
+  },
+  "hermes-dimon": {
+   "name": "Димон",
+   "sheet": "Dimon.png",
+   "atlas": "dimon.210c4013.png",
+   "cell": {
+    "w": 167,
+    "h": 287
+   },
+   "anchor": {
+    "x": 76,
+    "y": 285
+   },
+   "count": 12,
+   "sheet_base_h": 564,
+   "scale": 0.4539,
+   "growth": 1.0,
+   "sex": "m",
+   "side_facing": "right",
+   "sit_temporary": false,
+   "poses": {
+    "stand_front": 1,
+    "idle_front": 3,
+    "stand_back": 4,
+    "stand_side": 10,
+    "sit_back": 8,
+    "sit_side": null,
+    "stretch": null,
+    "mug": 11,
+    "wave": 10,
+    "walk_front": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "walk_back": [
+     4,
+     5
+    ],
+    "walk_side": [
+     6,
+     7
+    ],
+    "type": [
+     8,
+     9
+    ]
+   },
+   "frames": [
+    {
+     "i": 1,
+     "x": 0,
+     "w": 144,
+     "h": 251,
+     "ox": 6,
+     "oy": 34,
+     "floor_cut": 0
+    },
+    {
+     "i": 2,
+     "x": 167,
+     "w": 138,
+     "h": 256,
+     "ox": 7,
+     "oy": 29,
+     "floor_cut": 0
+    },
+    {
+     "i": 3,
+     "x": 334,
+     "w": 153,
+     "h": 252,
+     "ox": 2,
+     "oy": 33,
+     "floor_cut": 0
+    },
+    {
+     "i": 4,
+     "x": 501,
+     "w": 150,
+     "h": 264,
+     "ox": 3,
+     "oy": 21,
+     "floor_cut": 0
+    },
+    {
+     "i": 5,
+     "x": 668,
+     "w": 137,
+     "h": 266,
+     "ox": 8,
+     "oy": 19,
+     "floor_cut": 0
+    },
+    {
+     "i": 6,
+     "x": 835,
+     "w": 138,
+     "h": 266,
+     "ox": 7,
+     "oy": 19,
+     "floor_cut": 0
+    },
+    {
+     "i": 7,
+     "x": 1002,
+     "w": 139,
+     "h": 283,
+     "ox": 13,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 8,
+     "x": 1169,
+     "w": 131,
+     "h": 283,
+     "ox": 19,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 9,
+     "x": 1336,
+     "w": 154,
+     "h": 264,
+     "ox": 9,
+     "oy": 21,
+     "floor_cut": 0
+    },
+    {
+     "i": 10,
+     "x": 1503,
+     "w": 157,
+     "h": 258,
+     "ox": 8,
+     "oy": 27,
+     "floor_cut": 0
+    },
+    {
+     "i": 11,
+     "x": 1670,
+     "w": 134,
+     "h": 283,
+     "ox": 31,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 12,
+     "x": 1837,
+     "w": 125,
+     "h": 283,
+     "ox": 21,
+     "oy": 2,
+     "floor_cut": 0
+    }
+   ]
+  },
+  "hermes-copywriter": {
+   "name": "Ася",
+   "sheet": "Asya.png",
+   "atlas": "asya.a1becdfa.png",
+   "cell": {
+    "w": 142,
+    "h": 264
+   },
+   "anchor": {
+    "x": 67,
+    "y": 262
+   },
+   "count": 12,
+   "sheet_base_h": 556,
+   "scale": 0.4604,
+   "growth": 1.0,
+   "sex": "f",
+   "side_facing": "right",
+   "sit_temporary": false,
+   "poses": {
+    "stand_front": 3,
+    "idle_front": 5,
+    "stand_back": 7,
+    "stand_side": 8,
+    "sit_back": 10,
+    "sit_side": null,
+    "stretch": null,
+    "mug": 11,
+    "wave": 11,
+    "walk_front": [
+     0,
+     1,
+     2
+    ],
+    "walk_back": [
+     4,
+     7
+    ],
+    "walk_side": [
+     6,
+     8,
+     9
+    ],
+    "type": [
+     10
+    ]
+   },
+   "frames": [
+    {
+     "i": 1,
+     "x": 0,
+     "w": 121,
+     "h": 255,
+     "ox": 9,
+     "oy": 7,
+     "floor_cut": 11
+    },
+    {
+     "i": 2,
+     "x": 142,
+     "w": 116,
+     "h": 255,
+     "ox": 12,
+     "oy": 7,
+     "floor_cut": 11
+    },
+    {
+     "i": 3,
+     "x": 284,
+     "w": 123,
+     "h": 255,
+     "ox": 7,
+     "oy": 7,
+     "floor_cut": 11
+    },
+    {
+     "i": 4,
+     "x": 426,
+     "w": 96,
+     "h": 256,
+     "ox": 19,
+     "oy": 6,
+     "floor_cut": 11
+    },
+    {
+     "i": 5,
+     "x": 568,
+     "w": 94,
+     "h": 255,
+     "ox": 20,
+     "oy": 7,
+     "floor_cut": 11
+    },
+    {
+     "i": 6,
+     "x": 710,
+     "w": 97,
+     "h": 256,
+     "ox": 18,
+     "oy": 6,
+     "floor_cut": 11
+    },
+    {
+     "i": 7,
+     "x": 852,
+     "w": 122,
+     "h": 259,
+     "ox": 8,
+     "oy": 3,
+     "floor_cut": 12
+    },
+    {
+     "i": 8,
+     "x": 994,
+     "w": 96,
+     "h": 258,
+     "ox": 19,
+     "oy": 4,
+     "floor_cut": 12
+    },
+    {
+     "i": 9,
+     "x": 1136,
+     "w": 128,
+     "h": 256,
+     "ox": 12,
+     "oy": 6,
+     "floor_cut": 12
+    },
+    {
+     "i": 10,
+     "x": 1278,
+     "w": 121,
+     "h": 258,
+     "ox": 8,
+     "oy": 4,
+     "floor_cut": 12
+    },
+    {
+     "i": 11,
+     "x": 1420,
+     "w": 138,
+     "h": 253,
+     "ox": 2,
+     "oy": 9,
+     "floor_cut": 0
+    },
+    {
+     "i": 12,
+     "x": 1562,
+     "w": 122,
+     "h": 260,
+     "ox": 8,
+     "oy": 2,
+     "floor_cut": 11
+    }
+   ]
+  },
+  "hermes-researcher": {
+   "name": "Тео",
+   "sheet": "Teo.png",
+   "atlas": "teo.97eedfd1.png",
+   "cell": {
+    "w": 153,
+    "h": 260
+   },
+   "anchor": {
+    "x": 73,
+    "y": 258
+   },
+   "count": 12,
+   "sheet_base_h": 473,
+   "scale": 0.5412,
+   "growth": 1.0,
+   "sex": "m",
+   "side_facing": "right",
+   "sit_temporary": false,
+   "poses": {
+    "stand_front": 3,
+    "idle_front": 1,
+    "stand_back": 7,
+    "stand_side": null,
+    "sit_back": 10,
+    "sit_side": null,
+    "stretch": null,
+    "mug": 11,
+    "wave": 11,
+    "walk_front": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "walk_back": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "walk_side": [
+     8,
+     9
+    ],
+    "type": [
+     10
+    ]
+   },
+   "frames": [
+    {
+     "i": 1,
+     "x": 0,
+     "w": 134,
+     "h": 254,
+     "ox": 9,
+     "oy": 4,
+     "floor_cut": 0
+    },
+    {
+     "i": 2,
+     "x": 153,
+     "w": 112,
+     "h": 255,
+     "ox": 18,
+     "oy": 3,
+     "floor_cut": 0
+    },
+    {
+     "i": 3,
+     "x": 306,
+     "w": 133,
+     "h": 254,
+     "ox": 9,
+     "oy": 4,
+     "floor_cut": 0
+    },
+    {
+     "i": 4,
+     "x": 459,
+     "w": 110,
+     "h": 256,
+     "ox": 15,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 5,
+     "x": 612,
+     "w": 115,
+     "h": 222,
+     "ox": 13,
+     "oy": 36,
+     "floor_cut": 0
+    },
+    {
+     "i": 6,
+     "x": 765,
+     "w": 102,
+     "h": 220,
+     "ox": 22,
+     "oy": 38,
+     "floor_cut": 0
+    },
+    {
+     "i": 7,
+     "x": 918,
+     "w": 121,
+     "h": 220,
+     "ox": 13,
+     "oy": 38,
+     "floor_cut": 0
+    },
+    {
+     "i": 8,
+     "x": 1071,
+     "w": 106,
+     "h": 225,
+     "ox": 21,
+     "oy": 33,
+     "floor_cut": 0
+    },
+    {
+     "i": 9,
+     "x": 1224,
+     "w": 114,
+     "h": 236,
+     "ox": 17,
+     "oy": 22,
+     "floor_cut": 0
+    },
+    {
+     "i": 10,
+     "x": 1377,
+     "w": 122,
+     "h": 234,
+     "ox": 17,
+     "oy": 24,
+     "floor_cut": 0
+    },
+    {
+     "i": 11,
+     "x": 1530,
+     "w": 142,
+     "h": 231,
+     "ox": 2,
+     "oy": 27,
+     "floor_cut": 0
+    },
+    {
+     "i": 12,
+     "x": 1683,
+     "w": 126,
+     "h": 242,
+     "ox": 25,
+     "oy": 16,
+     "floor_cut": 0
+    }
+   ]
+  },
+  "hermes-smm": {
+   "name": "Ляля",
+   "sheet": "Lyalya.png",
+   "atlas": "lyalya.fbc6e788.png",
+   "cell": {
+    "w": 157,
+    "h": 288
+   },
+   "anchor": {
+    "x": 77,
+    "y": 286
+   },
+   "count": 10,
+   "sheet_base_h": 577,
+   "scale": 0.4437,
+   "growth": 1.0,
+   "sex": "f",
+   "side_facing": "right",
+   "sit_temporary": false,
+   "poses": {
+    "stand_front": 3,
+    "idle_front": 1,
+    "stand_back": 4,
+    "stand_side": null,
+    "sit_back": 7,
+    "sit_side": null,
+    "stretch": null,
+    "mug": 8,
+    "wave": 9,
+    "walk_front": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "walk_back": [
+     4
+    ],
+    "walk_side": [
+     5,
+     6
+    ],
+    "type": [
+     7
+    ]
+   },
+   "frames": [
+    {
+     "i": 1,
+     "x": 0,
+     "w": 125,
+     "h": 253,
+     "ox": 16,
+     "oy": 33,
+     "floor_cut": 0
+    },
+    {
+     "i": 2,
+     "x": 157,
+     "w": 114,
+     "h": 256,
+     "ox": 21,
+     "oy": 30,
+     "floor_cut": 0
+    },
+    {
+     "i": 3,
+     "x": 314,
+     "w": 126,
+     "h": 253,
+     "ox": 15,
+     "oy": 33,
+     "floor_cut": 0
+    },
+    {
+     "i": 4,
+     "x": 471,
+     "w": 99,
+     "h": 256,
+     "ox": 27,
+     "oy": 30,
+     "floor_cut": 0
+    },
+    {
+     "i": 5,
+     "x": 628,
+     "w": 99,
+     "h": 256,
+     "ox": 27,
+     "oy": 30,
+     "floor_cut": 0
+    },
+    {
+     "i": 6,
+     "x": 785,
+     "w": 142,
+     "h": 284,
+     "ox": 12,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 7,
+     "x": 942,
+     "w": 139,
+     "h": 284,
+     "ox": 16,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 8,
+     "x": 1099,
+     "w": 145,
+     "h": 258,
+     "ox": 5,
+     "oy": 28,
+     "floor_cut": 0
+    },
+    {
+     "i": 9,
+     "x": 1256,
+     "w": 131,
+     "h": 284,
+     "ox": 2,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 10,
+     "x": 1413,
+     "w": 128,
+     "h": 284,
+     "ox": 11,
+     "oy": 2,
+     "floor_cut": 0
+    }
+   ]
+  },
+  "hermes-editor": {
+   "name": "Марк",
+   "sheet": "Mark.png",
+   "atlas": "mark.c970a98f.png",
+   "cell": {
+    "w": 163,
+    "h": 260
+   },
+   "anchor": {
+    "x": 77,
+    "y": 258
+   },
+   "count": 12,
+   "sheet_base_h": 591,
+   "scale": 0.4332,
+   "growth": 1.0,
+   "sex": "m",
+   "side_facing": "left",
+   "sit_temporary": false,
+   "poses": {
+    "stand_front": 3,
+    "idle_front": 1,
+    "stand_back": 4,
+    "stand_side": null,
+    "sit_back": 9,
+    "sit_side": null,
+    "stretch": null,
+    "mug": 11,
+    "wave": 11,
+    "walk_front": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "walk_back": [
+     5,
+     4,
+     7
+    ],
+    "walk_side": [
+     6,
+     8
+    ],
+    "type": [
+     9,
+     10
+    ]
+   },
+   "frames": [
+    {
+     "i": 1,
+     "x": 0,
+     "w": 133,
+     "h": 256,
+     "ox": 15,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 2,
+     "x": 163,
+     "w": 123,
+     "h": 256,
+     "ox": 15,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 3,
+     "x": 326,
+     "w": 140,
+     "h": 256,
+     "ox": 9,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 4,
+     "x": 489,
+     "w": 112,
+     "h": 256,
+     "ox": 22,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 5,
+     "x": 652,
+     "w": 116,
+     "h": 256,
+     "ox": 19,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 6,
+     "x": 815,
+     "w": 113,
+     "h": 256,
+     "ox": 21,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 7,
+     "x": 978,
+     "w": 123,
+     "h": 249,
+     "ox": 12,
+     "oy": 9,
+     "floor_cut": 0
+    },
+    {
+     "i": 8,
+     "x": 1141,
+     "w": 95,
+     "h": 249,
+     "ox": 29,
+     "oy": 9,
+     "floor_cut": 0
+    },
+    {
+     "i": 9,
+     "x": 1304,
+     "w": 124,
+     "h": 249,
+     "ox": 19,
+     "oy": 9,
+     "floor_cut": 0
+    },
+    {
+     "i": 10,
+     "x": 1467,
+     "w": 116,
+     "h": 237,
+     "ox": 19,
+     "oy": 21,
+     "floor_cut": 0
+    },
+    {
+     "i": 11,
+     "x": 1630,
+     "w": 151,
+     "h": 237,
+     "ox": 2,
+     "oy": 21,
+     "floor_cut": 0
+    },
+    {
+     "i": 12,
+     "x": 1793,
+     "w": 131,
+     "h": 249,
+     "ox": 30,
+     "oy": 9,
+     "floor_cut": 0
+    }
+   ]
+  },
+  "hermes-layout": {
+   "name": "Влад",
+   "sheet": "Vlad.png",
+   "atlas": "vlad.102503f5.png",
+   "cell": {
+    "w": 148,
+    "h": 266
+   },
+   "anchor": {
+    "x": 67,
+    "y": 264
+   },
+   "count": 12,
+   "sheet_base_h": 591,
+   "scale": 0.4332,
+   "growth": 1.0,
+   "sex": "m",
+   "side_facing": "right",
+   "sit_temporary": true,
+   "poses": {
+    "stand_front": 0,
+    "idle_front": 1,
+    "stand_back": 4,
+    "stand_side": 7,
+    "sit_back": null,
+    "sit_side": 10,
+    "stretch": null,
+    "mug": 11,
+    "wave": 11,
+    "walk_front": [
+     2,
+     0,
+     3,
+     1
+    ],
+    "walk_back": [
+     5,
+     4
+    ],
+    "walk_side": [
+     6,
+     7,
+     8,
+     9
+    ],
+    "type": [
+     10
+    ]
+   },
+   "frames": [
+    {
+     "i": 1,
+     "x": 0,
+     "w": 128,
+     "h": 256,
+     "ox": 3,
+     "oy": 8,
+     "floor_cut": 0
+    },
+    {
+     "i": 2,
+     "x": 148,
+     "w": 128,
+     "h": 256,
+     "ox": 3,
+     "oy": 8,
+     "floor_cut": 0
+    },
+    {
+     "i": 3,
+     "x": 296,
+     "w": 137,
+     "h": 256,
+     "ox": 2,
+     "oy": 8,
+     "floor_cut": 0
+    },
+    {
+     "i": 4,
+     "x": 444,
+     "w": 136,
+     "h": 256,
+     "ox": 2,
+     "oy": 8,
+     "floor_cut": 0
+    },
+    {
+     "i": 5,
+     "x": 592,
+     "w": 127,
+     "h": 253,
+     "ox": 4,
+     "oy": 11,
+     "floor_cut": 0
+    },
+    {
+     "i": 6,
+     "x": 740,
+     "w": 129,
+     "h": 253,
+     "ox": 3,
+     "oy": 11,
+     "floor_cut": 0
+    },
+    {
+     "i": 7,
+     "x": 888,
+     "w": 131,
+     "h": 262,
+     "ox": 3,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 8,
+     "x": 1036,
+     "w": 95,
+     "h": 262,
+     "ox": 18,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 9,
+     "x": 1184,
+     "w": 127,
+     "h": 262,
+     "ox": 2,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 10,
+     "x": 1332,
+     "w": 132,
+     "h": 262,
+     "ox": 7,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 11,
+     "x": 1480,
+     "w": 140,
+     "h": 243,
+     "ox": 6,
+     "oy": 21,
+     "floor_cut": 0
+    },
+    {
+     "i": 12,
+     "x": 1628,
+     "w": 130,
+     "h": 262,
+     "ox": 15,
+     "oy": 2,
+     "floor_cut": 0
+    }
+   ]
+  },
+  "hermes-marketer": {
+   "name": "Рита",
+   "sheet": "Kira.png",
+   "atlas": "rita.2da8c349.png",
+   "cell": {
+    "w": 139,
+    "h": 260
+   },
+   "anchor": {
+    "x": 64,
+    "y": 258
+   },
+   "count": 13,
+   "sheet_base_h": 547,
+   "scale": 0.468,
+   "growth": 1.0,
+   "sex": "f",
+   "side_facing": "right",
+   "sit_temporary": false,
+   "poses": {
+    "stand_front": 3,
+    "idle_front": 1,
+    "stand_back": 6,
+    "stand_side": null,
+    "sit_back": 10,
+    "sit_side": null,
+    "stretch": null,
+    "mug": 12,
+    "wave": 12,
+    "walk_front": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "walk_back": [
+     4,
+     6,
+     5,
+     8
+    ],
+    "walk_side": [
+     7,
+     9
+    ],
+    "type": [
+     10,
+     11
+    ]
+   },
+   "frames": [
+    {
+     "i": 1,
+     "x": 0,
+     "w": 132,
+     "h": 256,
+     "ox": 4,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 2,
+     "x": 139,
+     "w": 107,
+     "h": 256,
+     "ox": 12,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 3,
+     "x": 278,
+     "w": 128,
+     "h": 256,
+     "ox": 2,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 4,
+     "x": 417,
+     "w": 89,
+     "h": 256,
+     "ox": 20,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 5,
+     "x": 556,
+     "w": 103,
+     "h": 256,
+     "ox": 13,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 6,
+     "x": 695,
+     "w": 102,
+     "h": 256,
+     "ox": 13,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 7,
+     "x": 834,
+     "w": 91,
+     "h": 256,
+     "ox": 19,
+     "oy": 2,
+     "floor_cut": 0
+    },
+    {
+     "i": 8,
+     "x": 973,
+     "w": 117,
+     "h": 255,
+     "ox": 8,
+     "oy": 3,
+     "floor_cut": 0
+    },
+    {
+     "i": 9,
+     "x": 1112,
+     "w": 106,
+     "h": 255,
+     "ox": 11,
+     "oy": 3,
+     "floor_cut": 0
+    },
+    {
+     "i": 10,
+     "x": 1251,
+     "w": 117,
+     "h": 255,
+     "ox": 13,
+     "oy": 3,
+     "floor_cut": 0
+    },
+    {
+     "i": 11,
+     "x": 1390,
+     "w": 132,
+     "h": 241,
+     "ox": 5,
+     "oy": 17,
+     "floor_cut": 0
+    },
+    {
+     "i": 12,
+     "x": 1529,
+     "w": 132,
+     "h": 241,
+     "ox": 5,
+     "oy": 17,
+     "floor_cut": 0
+    },
+    {
+     "i": 13,
+     "x": 1668,
+     "w": 111,
+     "h": 255,
+     "ox": 9,
+     "oy": 3,
+     "floor_cut": 0
+    }
+   ]
+  },
+  "hermes-accountant": {
+   "name": "Богдан",
+   "sheet": "Bogdan.png",
+   "atlas": "bogdan.45a4bbe0.png",
+   "cell": {
+    "w": 154,
+    "h": 268
+   },
+   "anchor": {
+    "x": 67,
+    "y": 266
+   },
+   "count": 10,
+   "sheet_base_h": 628,
+   "scale": 0.4076,
+   "growth": 1.0,
+   "sex": "m",
+   "side_facing": "right",
+   "sit_temporary": true,
+   "poses": {
+    "stand_front": 1,
+    "idle_front": 4,
+    "stand_back": 6,
+    "stand_side": null,
+    "sit_back": null,
+    "sit_side": 8,
+    "stretch": null,
+    "mug": 9,
+    "wave": 9,
+    "walk_front": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "walk_back": [
+     6
+    ],
+    "walk_side": [
+     5,
+     7
+    ],
+    "type": [
+     8
+    ]
+   },
+   "frames": [
+    {
+     "i": 1,
+     "x": 0,
+     "w": 137,
+     "h": 256,
+     "ox": 5,
+     "oy": 10,
+     "floor_cut": 8
+    },
+    {
+     "i": 2,
+     "x": 154,
+     "w": 112,
+     "h": 256,
+     "ox": 10,
+     "oy": 10,
+     "floor_cut": 8
+    },
+    {
+     "i": 3,
+     "x": 308,
+     "w": 136,
+     "h": 256,
+     "ox": 5,
+     "oy": 10,
+     "floor_cut": 8
+    },
+    {
+     "i": 4,
+     "x": 462,
+     "w": 106,
+     "h": 256,
+     "ox": 14,
+     "oy": 10,
+     "floor_cut": 8
+    },
+    {
+     "i": 5,
+     "x": 616,
+     "w": 106,
+     "h": 256,
+     "ox": 14,
+     "oy": 10,
+     "floor_cut": 7
+    },
+    {
+     "i": 6,
+     "x": 770,
+     "w": 143,
+     "h": 264,
+     "ox": 9,
+     "oy": 2,
+     "floor_cut": 7
+    },
+    {
+     "i": 7,
+     "x": 924,
+     "w": 110,
+     "h": 263,
+     "ox": 14,
+     "oy": 3,
+     "floor_cut": 8
+    },
+    {
+     "i": 8,
+     "x": 1078,
+     "w": 138,
+     "h": 263,
+     "ox": 2,
+     "oy": 3,
+     "floor_cut": 8
+    },
+    {
+     "i": 9,
+     "x": 1232,
+     "w": 135,
+     "h": 263,
+     "ox": 5,
+     "oy": 3,
+     "floor_cut": 8
+    },
+    {
+     "i": 10,
+     "x": 1386,
+     "w": 125,
+     "h": 263,
+     "ox": 15,
+     "oy": 3,
+     "floor_cut": 8
+    }
+   ]
+  }
+ },
+ "background": {
+  "asset": "bg.23f99ed3.png",
+  "w": 2528,
+  "h": 1686,
+  "source": "Office.png"
+ }
+}

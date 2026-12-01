@@ -1,0 +1,42 @@
+# Шаблон дня. Скопировать в days/YYYY-MM-DD.yml, заполнить значения, структуру оставить.
+
+date: 'YYYY-MM-DD'
+weekday: пн
+week: W01
+detail: exact
+status: planned
+day_off: false
+theme: Тема дня
+window: 10:00–18:00
+break: 13:00–14:00
+hours_planned: 4
+primary:
+- id: T-0001
+  time: 10:00–12:00
+  task: Что делаем
+  priority: P0
+  goal: G1
+  node: product
+  owner: max
+  with: []
+  done_when: Как понять, что готово
+  hours: 2
+  status: planned
+  fact: null
+- id: T-0002
+  time: 12:00–13:00
+  task: Задача агента — у агента обязательна приёмка (accept)
+  priority: P1
+  goal: G1
+  node: ops
+  owner: archie
+  with: []
+  accept: max
+  done_when: Отчёт в задаче, приёмка владельцем
+  hours: 1
+  status: planned
+  fact: null
+secondary: []
+fact:
+  hours_spent: null
+  closed_by: null

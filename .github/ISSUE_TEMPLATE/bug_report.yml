@@ -1,0 +1,27 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Please remove secrets, domains and personal data from logs before posting."
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "And what you expected instead." }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install type
+      options: ["docker compose (app in container)", "host install (systemd)"]
+    validations: { required: true }
+  - type: textarea
+    id: check
+    attributes: { label: Output of scripts/check.sh, render: text }
+  - type: input
+    id: version
+    attributes: { label: Commit or release }

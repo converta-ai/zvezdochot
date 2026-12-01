@@ -1,0 +1,203 @@
+name: zvezdochot
+
+# Core stack: Postgres + pgvector, Redis, LiteLLM gateway and the Max Squad app.
+# Everything listens on 127.0.0.1 only — publish it through a tunnel with an
+# identity proxy in front (e.g. Cloudflare Tunnel + Access), never directly.
+#
+# Secrets are files in ./secrets (created by scripts/init-secrets.sh), mounted as
+# compose secrets into /run/secrets. They never go into environment variables of
+# the app and never into this file.
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  postgres:
+    <<: *hardening
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_superuser_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+      TZ: ${TZ:-UTC}
+    command: >
+      postgres
+      -c shared_buffers=${PG_SHARED_BUFFERS:-256MB}
+      -c work_mem=16MB
+      -c max_connections=100
+      -c log_min_duration_statement=500
+      -c timezone=${TZ:-UTC}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+      - ./platform/postgres/init:/docker-entrypoint-initdb.d:ro
+    secrets: [pg_superuser_password, pg_platform_password, pg_litellm_password]
+    ports: ["127.0.0.1:5432:5432"]
+    networks: [platform]
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: "${PG_MEM_LIMIT:-1g}" }
+
+  redis:
+    <<: *hardening
+    image: redis:7-alpine
+    command: >
+      sh -c 'exec redis-server --requirepass "$$(cat /run/secrets/redis_password)"
+      --maxmemory 200mb --maxmemory-policy noeviction --appendonly no --save ""'
+    secrets: [redis_password]
+    ports: ["127.0.0.1:6379:6379"]
+    networks: [platform]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$(cat /run/secrets/redis_password)\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits: { cpus: "0.2", memory: 256m }
+
+  litellm:
+    <<: *hardening
+    image: ghcr.io/berriai/litellm:${LITELLM_TAG:-main-stable}
+    depends_on:
+      postgres: { condition: service_healthy }
+    entrypoint: ["/bin/sh", "/app/entrypoint.sh"]
+    environment:
+      TZ: ${TZ:-UTC}
+      LITELLM_LOG: INFO
+    volumes:
+      - ./platform/litellm/config.yaml:/app/config.yaml:ro
+      - ./platform/litellm/entrypoint.sh:/app/entrypoint.sh:ro
+    secrets:
+      - litellm_master_key
+      - litellm_salt_key
+      - pg_litellm_password
+      - anthropic_api_key
+      - deepseek_api_key
+      - openrouter_api_key
+      - gemini_api_key
+      - voyage_api_key
+    ports: ["127.0.0.1:4000:4000"]
+    networks: [platform, agents]
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 1536m }
+
+  app:
+    <<: *hardening
+    build: { context: ., dockerfile: app/Dockerfile }
+    # Run as the host user that owns ./data and ./secrets (see .env: APP_UID / APP_GID).
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    env_file: [.env]
+    environment:
+      PG_HOST: postgres
+      REDIS_HOST: redis
+      LITELLM_URL: http://litellm:4000
+      DATA_DIR: /data
+      CALENDAR_DIR: /data/calendar
+      LIBRARY_DIR: /data/library
+      CANON_DIR: /data/workspace
+      AGENTS_DIR: /data/agents
+    volumes:
+      - ./data/app:/data
+    secrets:
+      - pg_platform_password
+      - redis_password
+      - vkey_orchestrator
+      - notify_token
+      - litellm_master_key
+      - telegram_bot_token        # optional: empty file = no Telegram
+      - cloudflare_email_token    # optional: empty file = no outgoing mail
+      - ga4_service_account       # optional: empty file = no GA4 block
+    ports: ["127.0.0.1:${APP_PORT:-8090}:8090"]
+    networks: [platform]
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8090/health')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 512m }
+
+  # Optional: live container logs in the browser. `docker compose --profile logs up -d`
+  socket-proxy:
+    <<: *hardening
+    profiles: [logs]
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    environment:
+      CONTAINERS: 1   # list, inspect, logs, stats — the minimum Dozzle needs
+      EVENTS: 1
+      VERSION: 1
+      PING: 1
+      INFO: 1
+      POST: 0         # explicitly denied: no create / start / stop / exec
+      EXEC: 0
+      IMAGES: 0
+      NETWORKS: 0
+      VOLUMES: 0
+      SECRETS: 0
+      CONFIGS: 0
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    networks: [logs]
+    deploy:
+      resources:
+        limits: { cpus: "0.05", memory: 64m }
+
+  dozzle:
+    <<: *hardening
+    profiles: [logs]
+    image: amir20/dozzle:v10.7.3
+    depends_on: [socket-proxy]
+    environment:
+      DOCKER_HOST: tcp://socket-proxy:2375
+      DOZZLE_NO_ANALYTICS: "true"
+      DOZZLE_ENABLE_ACTIONS: "false"
+    ports: ["127.0.0.1:8081:8080"]
+    networks: [logs, logs-edge]
+    deploy:
+      resources:
+        limits: { cpus: "0.2", memory: 192m }
+
+networks:
+  platform: {}
+  # Agent containers join this network to reach LiteLLM (http://litellm:4000) and
+  # nothing else. internal: no route to the internet through it.
+  agents: { internal: true }
+  logs: { internal: true }
+  logs-edge: {}
+
+secrets:
+  pg_superuser_password: { file: ./secrets/pg_superuser_password }
+  pg_platform_password: { file: ./secrets/pg_platform_password }
+  pg_litellm_password: { file: ./secrets/pg_litellm_password }
+  redis_password: { file: ./secrets/redis_password }
+  litellm_master_key: { file: ./secrets/litellm_master_key }
+  litellm_salt_key: { file: ./secrets/litellm_salt_key }
+  vkey_orchestrator: { file: ./secrets/vkey_orchestrator }
+  notify_token: { file: ./secrets/notify_token }
+  telegram_bot_token: { file: ./secrets/telegram_bot_token }
+  cloudflare_email_token: { file: ./secrets/cloudflare_email_token }
+  ga4_service_account: { file: ./secrets/ga4_service_account }
+  anthropic_api_key: { file: ./secrets/anthropic_api_key }
+  deepseek_api_key: { file: ./secrets/deepseek_api_key }
+  openrouter_api_key: { file: ./secrets/openrouter_api_key }
+  gemini_api_key: { file: ./secrets/gemini_api_key }
+  voyage_api_key: { file: ./secrets/voyage_api_key }
