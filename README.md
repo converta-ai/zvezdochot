@@ -35,6 +35,21 @@ only human in the loop.
   are files (systemd `LoadCredential` / compose secrets), never environment variables. An
   nftables template keeps host-network agents away from loopback and private networks.
 
+## Screenshots
+
+All data below is the synthetic demo from `calendar/demo_seed.py` and `examples/workspace`.
+
+![The office: agents at their desks, the star board fed by real task ratings](docs/screenshots/office.gif)
+
+| | |
+|---|---|
+| ![Calendar, day view](docs/screenshots/calendar-day.png) | ![My agents](docs/screenshots/agents.png) |
+| **Calendar** — the plan the agents read before they start | **My agents** — roster from the workspace repo |
+| ![Outbox draft waiting for approval](docs/screenshots/mail.png) | ![Goals map](docs/screenshots/goals-map.png) |
+| **Mail** — an agent's draft; only the owner can send | **Goals map** — goals → layers → nodes |
+| ![Projects](docs/screenshots/projects.png) | ![Spend analytics](docs/screenshots/analytics.png) |
+| **Projects** — cards from `BRIEF.md` files | **Analytics** — model spend from LiteLLM |
+
 ## Architecture
 
 ```mermaid
