@@ -18,7 +18,8 @@ MK=$(cat "$S/litellm_master_key")
 auth() { printf 'header = "Authorization: Bearer %s"\n' "$MK"; }
 
 mk() { # name  models(json)  budget$  rpm
-  local name=$1 models=$2 budget=$3 rpm=$4 out="$S/vkey_$name" resp key
+  local name=$1 models=$2 budget=$3 rpm=$4 resp key
+  local out="$S/vkey_$name"
   [ -n "${ONLY:-}" ] && [ "$name" != "$ONLY" ] && return 0
   if [ -s "$out" ]; then
     key=$(cat "$out")
