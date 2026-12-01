@@ -207,13 +207,15 @@
                  error: L.error || 'нет данных', on: true, series: [] });
     }
     const G = a.ga4 || {};
-    if (!G.error && G.daily) {
+    if (G.disabled) {
+      /* GA4 не настроен (GA4_PROPERTIES пуст) — плитки нет вовсе */
+    } else if (!G.error && G.daily) {
       const props = (G.properties || [])
         .map(p => p.property + ' ' + p.users).join(' · ');
       out.push(metricShell('ga4', 'ga', 'GA4 — активные пользователи, ' + days + ' дн',
         G.daily.map(d => d.users), {
           value: (G.properties || []).reduce((s, p) => s + p.users, 0),
-          note: props || 'четыре свойства'
+          note: props || '—'
         }));
     } else {
       out.push({ id: 'ga4', src: 'ga', title: 'GA4 — активные пользователи',

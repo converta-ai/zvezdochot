@@ -49,8 +49,9 @@ META = {
 
 GOALS = {
     "version": 1, "updated": "", "schema": "calendar/v1", "source": "demo",
-    "goals": {"G1": {"title": "Запустить демо-продукт", "type": "once", "metric": "launch",
-                     "target": 1, "deadline": "", "done_when": "Демо открыто пользователям",
+    "goals": {"G1": {"title": "Первые 1 000 $ выручки демо-продукта", "type": "once",
+                     "metric": "usd_received", "target": 1000, "deadline": "2027-03-31",
+                     "done_when": "1 000 $ от первых платящих пользователей",
                      "tracks": ["product", "content", "ops"], "status": "active"}},
     "layers": {"now": {"title": "Сейчас", "goal": "G1", "note": "работа этого месяца"}},
     "nodes": {

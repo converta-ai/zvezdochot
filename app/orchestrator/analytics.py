@@ -413,10 +413,13 @@ async def snapshot(days: int = 7, force: bool = False) -> dict:
     except Exception as exc:
         log.warning("аналитика LiteLLM недоступна: %s", exc)
         out["litellm"] = {"error": f"{type(exc).__name__}: {exc}"[:200]}
-    try:
-        out["ga4"] = await _ga4(days)
-    except Exception as exc:
-        log.warning("аналитика GA4 недоступна: %s", exc)
-        out["ga4"] = {"error": f"{type(exc).__name__}: {exc}"[:200]}
+    if not GA4_PROPERTIES:
+        out["ga4"] = {"disabled": True}    # GA4_PROPERTIES empty: the tile is not shown
+    else:
+        try:
+            out["ga4"] = await _ga4(days)
+        except Exception as exc:
+            log.warning("аналитика GA4 недоступна: %s", exc)
+            out["ga4"] = {"error": f"{type(exc).__name__}: {exc}"[:200]}
     _cache[days] = (now, out)
     return out
