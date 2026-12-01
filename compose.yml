@@ -33,7 +33,7 @@ services:
       - ./data/postgres:/var/lib/postgresql/data
       - ./platform/postgres/init:/docker-entrypoint-initdb.d:ro
     secrets: [pg_superuser_password, pg_platform_password, pg_litellm_password]
-    ports: ["127.0.0.1:5432:5432"]
+    ports: ["127.0.0.1:${PG_PORT:-5432}:5432"]
     networks: [platform]
     shm_size: 256m
     healthcheck:
@@ -52,7 +52,7 @@ services:
       sh -c 'exec redis-server --requirepass "$$(cat /run/secrets/redis_password)"
       --maxmemory 200mb --maxmemory-policy noeviction --appendonly no --save ""'
     secrets: [redis_password]
-    ports: ["127.0.0.1:6379:6379"]
+    ports: ["127.0.0.1:${REDIS_PORT:-6379}:6379"]
     networks: [platform]
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a \"$$(cat /run/secrets/redis_password)\" --no-auth-warning ping | grep -q PONG"]
@@ -61,7 +61,7 @@ services:
       retries: 5
     deploy:
       resources:
-        limits: { cpus: "0.2", memory: 256m }
+        limits: { cpus: "0.2", memory: "${REDIS_MEM_LIMIT:-256m}" }
 
   litellm:
     <<: *hardening
@@ -84,7 +84,7 @@ services:
       - openrouter_api_key
       - gemini_api_key
       - voyage_api_key
-    ports: ["127.0.0.1:4000:4000"]
+    ports: ["127.0.0.1:${LITELLM_PORT:-4000}:4000"]
     networks: [platform, agents]
     healthcheck:
       test: ["CMD-SHELL", "python3 -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness')\""]
@@ -94,7 +94,7 @@ services:
       start_period: 120s
     deploy:
       resources:
-        limits: { cpus: "0.5", memory: 1536m }
+        limits: { cpus: "0.5", memory: "${LITELLM_MEM_LIMIT:-1536m}" }
 
   app:
     <<: *hardening
@@ -135,7 +135,7 @@ services:
       start_period: 20s
     deploy:
       resources:
-        limits: { cpus: "1.0", memory: 512m }
+        limits: { cpus: "1.0", memory: "${APP_MEM_LIMIT:-512m}" }
 
   # Optional: live container logs in the browser. `docker compose --profile logs up -d`
   socket-proxy:
@@ -170,7 +170,7 @@ services:
       DOCKER_HOST: tcp://socket-proxy:2375
       DOZZLE_NO_ANALYTICS: "true"
       DOZZLE_ENABLE_ACTIONS: "false"
-    ports: ["127.0.0.1:8081:8080"]
+    ports: ["127.0.0.1:${DOZZLE_PORT:-8081}:8080"]
     networks: [logs, logs-edge]
     deploy:
       resources:

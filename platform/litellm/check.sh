@@ -3,7 +3,9 @@
 # Use when something is wrong with models; for a free check use scripts/check.sh.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
-URL=${LITELLM_URL:-http://127.0.0.1:4000}
+# ports from .env (defaults match compose.yml)
+envval() { grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2-; }
+LPORT=$(envval LITELLM_PORT); URL=${LITELLM_URL:-http://127.0.0.1:${LPORT:-4000}}
 MK=$(cat secrets/litellm_master_key)
 auth() { printf 'header = "Authorization: Bearer %s"\n' "$MK"; }
 echo "--- liveliness ---"; curl -s "$URL/health/liveliness"; echo

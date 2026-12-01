@@ -23,7 +23,8 @@ n=$(docker compose exec -T postgres psql -U postgres -d platform -tAc \
 [ -n "$n" ] && [ "$n" -gt 0 ] && ok "app migrations applied: $n" || bad "no migrations — run app/migrate.sh"
 
 echo "--- litellm ---"
-curl -fsS -m 5 http://127.0.0.1:4000/health/liveliness >/dev/null && ok "gateway alive" || bad "gateway not answering"
+lport=$(grep -E '^LITELLM_PORT=' .env 2>/dev/null | cut -d= -f2); lport=${lport:-4000}
+curl -fsS -m 5 "http://127.0.0.1:$lport/health/liveliness" >/dev/null && ok "gateway alive" || bad "gateway not answering"
 
 echo "--- app ---"
 port=$(grep -E '^APP_PORT=' .env 2>/dev/null | cut -d= -f2); port=${port:-8090}

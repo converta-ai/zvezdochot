@@ -10,7 +10,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 S=secrets
-URL=${LITELLM_URL:-http://127.0.0.1:4000}
+# ports from .env (defaults match compose.yml)
+envval() { grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2-; }
+LPORT=$(envval LITELLM_PORT); URL=${LITELLM_URL:-http://127.0.0.1:${LPORT:-4000}}
 MK=$(cat "$S/litellm_master_key")
 # master key goes to curl via stdin config (-K -), never via argv: argv is visible in `ps`
 auth() { printf 'header = "Authorization: Bearer %s"\n' "$MK"; }

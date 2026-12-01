@@ -87,6 +87,10 @@ docker compose up -d app
 scripts/check.sh                # free, read-only health check
 ```
 
+Ports and memory limits come from `.env` (`*_PORT`, `*_MEM_LIMIT`). If Postgres, Redis or
+LiteLLM already listen on the default ports on this host — or you run a second instance —
+change the ports before `docker compose up`; the scripts read them from `.env` too.
+
 To use the real thing instead of the demo, edit the YAML in `data/app/calendar/`
 (see [calendar/README.md](calendar/README.md)) — or put it under git there, and every
 `cal` write becomes a commit.
