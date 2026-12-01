@@ -19,6 +19,7 @@ COPY app/web app/web
 COPY calendar calendar
 COPY prompts prompts
 COPY templates templates
+COPY examples examples
 
 WORKDIR /srv/zvezdochot/app
 EXPOSE 8090

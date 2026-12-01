@@ -82,7 +82,7 @@ docker compose up -d --wait postgres redis litellm     # LiteLLM needs ~1–2 mi
 app/migrate.sh                  # app schema
 platform/litellm/keys.sh        # per-agent virtual keys incl. vkey_orchestrator
 docker compose build app
-docker compose run --rm app python3 /srv/zvezdochot/calendar/demo_seed.py   # a demo week
+docker compose run --rm app python3 /srv/zvezdochot/calendar/demo_seed.py   # demo week, agents, projects
 docker compose up -d app
 scripts/check.sh                # free, read-only health check
 ```

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Seed a demo calendar for the current week into $CALENDAR_DIR (default: ./data/calendar).
+"""Seed demo data: a calendar for the current week into $CALENDAR_DIR (default: ./data/calendar)
+and, if $CANON_DIR is empty, the example workspace (agents, projects) from examples/workspace.
 
 All data is synthetic. Run once after `docker compose up`, or any time you want a
 fresh demo week:  python3 calendar/demo_seed.py [--force]
@@ -7,6 +8,8 @@ fresh demo week:  python3 calendar/demo_seed.py [--force]
 from __future__ import annotations
 
 import os
+import shutil
+import subprocess
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -16,6 +19,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 CAL = Path(os.environ.get("CALENDAR_DIR") or ROOT / "data" / "calendar").resolve()
+CANON = Path(os.environ.get("CANON_DIR") or ROOT / "data" / "workspace").resolve()
 TZ = ZoneInfo(os.environ.get("TZ") or "UTC")
 OWNER = os.environ.get("OWNER_NAME") or "Owner"
 WEEKDAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
@@ -82,7 +86,24 @@ TASKS = [  # (owner, node, accept, priority, hours, text, done_when)
 ]
 
 
+def seed_canon() -> None:
+    """Copy examples/workspace into CANON_DIR and make it a git repo (the app reads its HEAD)."""
+    src = ROOT / "examples" / "workspace"
+    if not src.is_dir():
+        return
+    if CANON.exists() and any(CANON.iterdir()):
+        print(f"{CANON} is not empty; workspace left as is")
+        return
+    shutil.copytree(src, CANON, dirs_exist_ok=True)
+    git = ["git", "-C", str(CANON), "-c", "user.name=demo", "-c", "user.email=demo@example.com"]
+    subprocess.run(git[:3] + ["init", "-q"], check=True)
+    subprocess.run(git + ["add", "-A"], check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "demo workspace"], check=True)
+    print(f"demo workspace written to {CANON}")
+
+
 def main() -> None:
+    seed_canon()
     if (CAL / "goals.yml").exists() and "--force" not in sys.argv:
         print(f"{CAL} already has a calendar; use --force to overwrite")
         return
